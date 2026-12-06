@@ -1,0 +1,54 @@
+{
+  "name": "@takashiag/structure-lint",
+  "version": "0.1.0",
+  "description": "Allowlist-based repository directory layout guard for CI",
+  "keywords": [
+    "directory-structure",
+    "layout",
+    "architecture",
+    "lint",
+    "guard",
+    "ci",
+    "allowlist"
+  ],
+  "homepage": "https://github.com/takashiAg/structure-lint#readme",
+  "bugs": {
+    "url": "https://github.com/takashiAg/structure-lint/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/takashiAg/structure-lint.git"
+  },
+  "license": "MIT",
+  "author": "ryosuke ando",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "structure-lint": "bin/structure-lint.js"
+  },
+  "main": "./src/index.js",
+  "types": "./types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./src/index.js"
+    }
+  },
+  "files": [
+    "bin",
+    "src",
+    "types",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "lint": "node scripts/lint.mjs",
+    "check": "node bin/structure-lint.js check --manifest configs/directories.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

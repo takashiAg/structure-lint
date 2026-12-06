@@ -1,0 +1,22 @@
+{
+  "directories": [
+    ".github",
+    ".github/workflows",
+    "bin",
+    "configs",
+    "scripts",
+    "src",
+    "test",
+    "types"
+  ],
+  "rootFiles": [
+    ".gitignore",
+    "LICENSE",
+    "README.md",
+    "package-lock.json",
+    "package.json"
+  ],
+  "deny": [],
+  "openSubtrees": [],
+  "exclude": []
+}
