@@ -1,10 +1,11 @@
 name: Publish
 
-# Trusted publishing (OIDC): npm must have a trusted publisher configured for
-# this repository and workflow file. Trusted publishing can only be configured
-# after the package exists on the registry, so the very first release has to be
-# published manually (or with an NPM_TOKEN secret) by a maintainer. After that,
-# publish from a GitHub Release and no token is stored in the repository.
+# Trusted publishing (OIDC). Configure a trusted publisher on npmjs.com for
+# this repository, the workflow file `publish.yml`, and the environment `npm`.
+# The first release still has to be published manually, or with an NPM_TOKEN
+# environment secret, because npm only allows configuring a trusted publisher
+# after the package exists. After that the job exchanges the GitHub OIDC token
+# for a short-lived npm credential and stores no token in the repository.
 on:
   release:
     types: [published]
@@ -17,6 +18,7 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    environment: npm
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,4 +27,9 @@ jobs:
           registry-url: https://registry.npmjs.org
       - run: npm ci
       - run: npm test
-      - run: npm publish --provenance --access public
+      - name: Publish to npm
+        run: npm publish --provenance --access public
+        env:
+          # Optional bootstrap/fallback credential. Leave the environment secret
+          # unset to use OIDC trusted publishing.
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

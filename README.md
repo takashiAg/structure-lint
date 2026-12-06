@@ -184,7 +184,7 @@ npm run lint
 npm pack --dry-run
 ```
 
-Releases are published from GitHub Actions with npm trusted publishing. See `.github/workflows/publish.yml`.
+Releases are published from GitHub Actions with npm trusted publishing in the `npm` environment. See `.github/workflows/publish.yml`.
 
 ## License
 
