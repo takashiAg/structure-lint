@@ -8,6 +8,36 @@ Gitignore-style guard for repository directory layout. Write rules once, run the
 
 `structure-lint` is a small, dependency-light tool extracted from an internal architecture template's layout check. It knows nothing about pull request labels, reviewers, or a specific project structure: the config is the whole policy.
 
+## Why I built this
+
+I use AI coding agents every day. They are fast at writing code, and surprisingly bad at knowing where that code belongs. I kept stopping to say "not that directory" and "that belongs somewhere else" on change after change. Pointing out the same structural mistake in review was slower than writing the rule once.
+
+So I wrote a small check that fails before review: in CI and in a pre-push hook. The goal is not to police every file. It is to make the repository's directory rules explicit, so people and agents get the same answer immediately.
+
+## Who this is for
+
+- **People using structure-lint in a repository** who want a small, deterministic layout check.
+- **Teams using AI coding agents** that need the same placement rules on every generated change.
+- **Platform and architecture teams** that want one policy for many repositories.
+- **OSS maintainers** who want a reviewable rule file instead of repeated review comments.
+
+## The problem it solves
+
+An AI agent can produce code that works and still put it in the wrong place. A new layer appears under `src/`, a feature gets a second directory with a slightly different name, and the review turns into a discussion about placement rather than behavior. The same correction is then repeated on the next pull request.
+
+`structure-lint` turns that discussion into a committed rule file. The rule is checked in CI and in a pre-push hook, so the author sees the failure before a reviewer does. It is deliberately small: directory granularity, explicit patterns, no autofix, no hidden policy.
+
+## Works with your other linters
+
+`structure-lint` does not replace the linters you already use. It checks a different question.
+
+- **dependency-cruiser** checks the import graph and dependency direction. `structure-lint` does not read imports.
+- **ESLint** checks code correctness and style. `structure-lint` does not lint code.
+- **Prettier** formats files. `structure-lint` does not format.
+- **structure-lint** checks where directories are allowed to exist. Use it with the others so layout fails fast, before architecture and code review.
+
+File naming is not checked yet. The current release is directory granularity only; see [Limits](#limits).
+
 ## The important default: allow
 
 `structure-lint` is **not** a deny-by-default allowlist. The default is **allow**. A config with no rules accepts every directory. That is the same direction as `.gitignore`: a pattern denies a match, and `!pattern` re-allows it.
@@ -451,6 +481,19 @@ Releases are published to GitHub Packages from GitHub Actions:
 - `workflow_dispatch` runs the same checks and publishes the current version without creating a release.
 - Authentication uses `secrets.PACKAGES_TOKEN` when set, otherwise `secrets.GITHUB_TOKEN`.
 - Publishing to public npm is intentionally not enabled yet. A commented future workflow shows where an npmjs job would go.
+
+## Contributing
+
+Contributions are welcome, including AI-assisted contributions. You do not need permission to open an issue or a pull request.
+
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) for the development commands and review expectations.
+- Use the bug or feature issue template when you open an issue.
+- Keep the scope small: one behavior change per pull request, with tests and a short explanation.
+- Run `npm test`, `npm run lint`, `npm run format:check`, and `npm run check` before opening a pull request.
+- If AI helped write the change, say so in the pull request. The same quality bar applies.
+- If you are an AI agent, read [AGENTS.md](AGENTS.md) first.
+
+The best contributions are rule edge cases, clear failure messages, and compatibility fixes for real repositories. If you are unsure whether a change belongs here, open an issue first.
 
 ## License
 

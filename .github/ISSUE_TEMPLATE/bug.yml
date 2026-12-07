@@ -1,0 +1,60 @@
+name: Bug report
+description: Report a rule, CLI, or config problem.
+title: '[bug]: '
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please include a minimal reproduction and your config. Do not paste tokens or private repository contents.
+  - type: input
+    id: version
+    attributes:
+      label: structure-lint version
+      description: The version from package.json, or the commit SHA.
+      placeholder: '0.2.0'
+    validations:
+      required: true
+  - type: input
+    id: node
+    attributes:
+      label: Node version
+      placeholder: '20.19.0'
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Config
+      description: The smallest `.structure-lint.*` file that shows the problem.
+      render: yaml
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What did you expect the guard to do?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include the full error output.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Steps, repository layout, or a minimal fixture.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Nested configs, git mode, another linter interaction, etc.
+    validations:
+      required: false
