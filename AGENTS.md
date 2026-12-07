@@ -38,6 +38,8 @@ Use the existing structure:
 - `test/` — Vitest suites and fixtures helpers
 - `bin/` — CLI entry point
 - `skills/` — agent skills
+- `examples/` — runnable layout examples
+- `.changeset/` — release notes
 - `.github/` — workflows and contribution templates
 
 Do not create new top-level directories without a maintainer decision.
@@ -52,7 +54,7 @@ Do not create new top-level directories without a maintainer decision.
 
 ## Scope
 
-Do not publish to npm or GitHub Packages, create tags, or change release settings unless the maintainer explicitly asks. Do not edit `.github/workflows/publish.yml` credentials.
+Do not publish to npm or GitHub Packages, create tags, or change release settings unless the maintainer explicitly asks. Releases are prepared with `npm run changeset`; the release workflow handles tags and publication.
 
 ## AI-assisted work
 

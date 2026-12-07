@@ -1,0 +1,9 @@
+rules:
+  - '*'
+  - '!apps/'
+  - '!apps/api/'
+  - '!apps/api/src/'
+  - '!apps/api/src/domain/'
+  - '!packages/'
+  - '!packages/shared/'
+  - '!packages/shared/src/'

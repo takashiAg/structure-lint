@@ -1,0 +1,7 @@
+rules:
+  - '!src/'
+  - '!src/domain/'
+  - '!src/domain/entity/'
+  - '!src/domain/value-object/'
+  - 'src/domain/entity/*/'
+  - 'src/domain/value-object/*/'
