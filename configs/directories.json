@@ -1,5 +1,15 @@
 {
-  "directories": [".github", ".github/workflows", "bin", "configs", "src", "test", "types"],
+  "directories": [
+    ".github",
+    ".github/workflows",
+    "bin",
+    "configs",
+    "skills",
+    "skills/setup-structure-lint",
+    "src",
+    "test",
+    "types"
+  ],
   "rootFiles": [
     ".gitignore",
     ".prettierignore",
