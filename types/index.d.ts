@@ -4,6 +4,11 @@
 
 export type ConfigFormat = 'yaml' | 'jsonc' | 'json5' | 'json' | 'object';
 
+export interface DirectoryMetadata {
+  summary?: string;
+  dependsOn?: string[];
+}
+
 export interface LayoutConfig {
   /**
    * Gitignore-style rules, relative to the directory containing the config.
@@ -11,6 +16,11 @@ export interface LayoutConfig {
    * is allow and the last matching rule wins.
    */
   rules: string[];
+  /**
+   * Documentation-only metadata keyed by a config-relative directory path.
+   * The guard ignores it; loadConfig() exposes it to docs generators.
+   */
+  metadata?: Record<string, DirectoryMetadata>;
 }
 
 export interface CheckLayoutOptions {
@@ -46,11 +56,27 @@ export interface LayoutIssue {
   config?: string | null;
 }
 
+export interface LayoutMetadataEntry extends DirectoryMetadata {
+  /** Repository-relative directory path. */
+  path: string;
+  dependsOn: string[];
+  /** Config file that declared this entry. */
+  config: string;
+}
+
+export interface LoadConfigResult {
+  root: string;
+  configs: ConfigSource[];
+  metadata: LayoutMetadataEntry[];
+}
+
 export interface LayoutResult {
   ok: boolean;
   root: string;
   config: { name: string; dir: string; path: string | null };
   configs: ConfigSource[];
+  /** Repository-relative documentation metadata, if any. */
+  metadata: LayoutMetadataEntry[];
   scan: {
     source: 'git' | 'fs';
     files: number;
@@ -74,4 +100,5 @@ export declare class GitError extends LayoutGuardError {}
 /** Config file names in discovery precedence order. */
 export declare const CONFIG_FILENAMES: readonly string[];
 
+export declare function loadConfig(options?: CheckLayoutOptions): LoadConfigResult;
 export declare function checkLayout(options?: CheckLayoutOptions): LayoutResult;

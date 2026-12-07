@@ -137,17 +137,23 @@ npx structure-lint check --root .
 
 ## 設定スキーマ
 
-キーは 1 つだけです。
+スキーマは `rules` と、任意の `metadata` の 2 つです。
 
 ```yaml
 rules:
   - 'pattern'
   - '!pattern'
+
+metadata:
+  apps:
+    summary: 'アプリケーション'
+    dependsOn:
+      - packages/contracts
 ```
 
-`rules` は文字列の配列です。`{}` と `rules: []` は有効で、すべて許可します。それ以外のキーは `CONFIG_UNKNOWN_KEY` で拒否されます。
+`rules` は文字列の配列です。`{}` と `rules: []` は有効で、すべてを許可します。`metadata` は任意で、docs 生成専用です。guard は読みません。それ以外のキーは `CONFIG_UNKNOWN_KEY` で拒否されます。
 
-ルールは一致したディレクトリを拒否します。先頭の `!` は再許可です。ルールは上から順に評価され、**最後に一致したルールが勝ちます**。
+ルールは一致したディレクトリを拒否します。先頭の `!` は再許可です。ルールは順番に評価され、**最後に一致したルールが勝ちます**。
 
 ### パターン構文
 
@@ -178,6 +184,22 @@ rules:
 ```
 
 `apps/api` には 2 番目のルールが最後に一致するので許可されます。`apps/api/src` には `apps/**` だけが一致するので拒否されたままです。ディレクトリを拒否するとその子孫も拒否されます。拒否されたディレクトリの中にある設定ファイルは、親がすでに除外されているため、自分自身を再許可できません。
+
+### docs 用メタデータ
+
+`metadata` は、設定ファイルからの相対パスをキーにして、任意の `summary` と `dependsOn` を持てます。docs 生成専用で、ルールはここから作りません。
+
+```yaml
+metadata:
+  apps:
+    summary: 'アプリケーション'
+  apps/api:
+    summary: 'tRPC API'
+    dependsOn:
+      - packages/contracts
+```
+
+パスは設定ファイルからの相対です。ネストした設定のメタデータは、`loadConfig()` / `checkLayout()` が返すときに設定ディレクトリを前置します。`./`、末尾スラッシュ、バックスラッシュ、`..` は使えません。
 
 ## ネストした設定
 
@@ -283,7 +305,9 @@ Layout check failed with 1 error(s).
 ## ライブラリ API
 
 ```js
-import { checkLayout } from '@takashiag/structure-lint';
+import { checkLayout, loadConfig } from '@takashiag/structure-lint';
+
+const { metadata } = loadConfig({ root: process.cwd() });
 
 const result = checkLayout({ root: process.cwd() });
 
@@ -295,7 +319,7 @@ if (!result.ok) {
 }
 ```
 
-`checkLayout` の引数:
+`loadConfig` はツリーを走査せず設定を読み、リポジトリ相対の `metadata` を返します。`checkLayout` の引数:
 
 - `root`（任意）: スキャンルート。
 - `manifest`（任意）: `root` からの相対パス、またはインラインの `{ rules: [...] }`。省略すると自動探索します。

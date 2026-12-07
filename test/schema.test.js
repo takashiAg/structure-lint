@@ -96,6 +96,42 @@ describe('schema validation', () => {
     expect(error.code).toBe('CONFIG_INVALID_VALUE');
   });
 
+  it('parseConfig accepts documentation metadata', () => {
+    const config = parseConfig({
+      rules: ['*', '!apps/'],
+      metadata: {
+        apps: { summary: 'Applications' },
+        'apps/api': {
+          summary: 'tRPC API',
+          dependsOn: ['packages/contracts'],
+        },
+      },
+    });
+
+    expect(config.metadata).toEqual({
+      apps: { summary: 'Applications' },
+      'apps/api': { summary: 'tRPC API', dependsOn: ['packages/contracts'] },
+    });
+  });
+
+  it('parseConfig rejects malformed metadata paths and values', () => {
+    const cases = [
+      { metadata: [] },
+      { metadata: { './apps': { summary: 'x' } } },
+      { metadata: { 'apps/': { summary: 'x' } } },
+      { metadata: { apps: { summary: 42 } } },
+      { metadata: { apps: { dependsOn: 'packages' } } },
+      { metadata: { apps: { dependsOn: ['../outside'] } } },
+      { metadata: { apps: { unknown: true } } },
+    ];
+
+    for (const value of cases) {
+      const error = captureError(() => parseConfig(value));
+      expect(error).toBeInstanceOf(ConfigError);
+      expect(error.code).toMatch(/^CONFIG_INVALID_METADATA/);
+    }
+  });
+
   it('parseRule accepts the supported pattern forms', () => {
     for (const value of [
       '*',
