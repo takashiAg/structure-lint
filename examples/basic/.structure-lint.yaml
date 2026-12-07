@@ -1,0 +1,6 @@
+rules:
+  - '*'
+  - '!src/'
+  - '!src/domain/'
+  - '!src/application/'
+  - '!src/infrastructure/'

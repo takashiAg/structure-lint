@@ -31,6 +31,7 @@ Useful commands:
 npm run test:watch   # Vitest watch mode
 npm run coverage     # unit coverage, 80% thresholds
 npm run format       # rewrite files with Prettier
+npm run changeset    # describe a user-facing change
 npm pack --dry-run   # inspect the published tarball
 ```
 
@@ -71,7 +72,7 @@ The config format is intentionally small. Before changing it:
 
 ## Release
 
-Releases are tag-driven. Do not publish manually unless the maintainer asks. `v*` tags run `.github/workflows/publish.yml`, create a GitHub Release, and publish to GitHub Packages.
+Releases use Changesets. Add `npm run changeset` to a pull request; do not publish manually. The release workflow opens the Version Packages pull request and, once merged, creates the tag, GitHub Release, and GitHub Packages publication.
 
 ## License
 

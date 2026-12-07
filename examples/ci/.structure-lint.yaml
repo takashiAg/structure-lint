@@ -1,0 +1,8 @@
+rules:
+  - '*'
+  - '!.github/'
+  - '!.github/workflows/'
+  - '!src/'
+  - '!src/domain/'
+  - '!src/application/'
+  - '!src/infrastructure/'
