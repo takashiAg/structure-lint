@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { GitError } from '../src/errors.js';
 import { checkLayout } from '../src/index.js';
+
 import { baseManifest, commitAll, createFixture, writeManifest } from './helpers.js';
 
 test('scans through git when root is a git worktree', (t) => {

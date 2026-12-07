@@ -162,7 +162,7 @@ jobs:
 Pin the version you adopt. For pull requests, pass the base commit to get rename hints:
 
 ```yaml
-      - run: npx --yes @takashiag/structure-lint@0.1 check --manifest configs/directories.json --root . --base "${{ github.event.pull_request.base.sha }}"
+- run: npx --yes @takashiag/structure-lint@0.1 check --manifest configs/directories.json --root . --base "${{ github.event.pull_request.base.sha }}"
 ```
 
 ## Limits
@@ -179,10 +179,16 @@ Pin the version you adopt. For pull requests, pass the base commit to get rename
 ## Development
 
 ```sh
-npm test
+npm install
 npm run lint
+npm run format:check
+npm run format
+npm test
+npm run check
 npm pack --dry-run
 ```
+
+`npm run lint` runs ESLint, `npm run format:check` verifies Prettier formatting (use `npm run format` to rewrite files), `npm test` runs the `node:test` suite, and `npm run check` runs the layout guard against this repository.
 
 Releases are published from GitHub Actions with npm trusted publishing in the `npm` environment. See `.github/workflows/publish.yml`.
 

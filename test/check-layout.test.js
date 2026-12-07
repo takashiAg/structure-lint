@@ -4,6 +4,7 @@ import test from 'node:test';
 
 import { ManifestError, RootError } from '../src/errors.js';
 import { checkLayout } from '../src/index.js';
+
 import { baseManifest, createFixture } from './helpers.js';
 
 test('passes when the working tree matches the manifest', (t) => {
@@ -93,7 +94,9 @@ test('still requires the open subtree root itself to be declared', (t) => {
 
   assert.equal(result.ok, false);
   assert.deepEqual(
-    result.errors.filter((error) => error.code === 'DIRECTORY_UNDECLARED').map((error) => error.path),
+    result.errors
+      .filter((error) => error.code === 'DIRECTORY_UNDECLARED')
+      .map((error) => error.path),
     ['test/fixtures'],
   );
 });

@@ -1,18 +1,12 @@
 {
-  "directories": [
-    ".github",
-    ".github/workflows",
-    "bin",
-    "configs",
-    "scripts",
-    "src",
-    "test",
-    "types"
-  ],
+  "directories": [".github", ".github/workflows", "bin", "configs", "src", "test", "types"],
   "rootFiles": [
     ".gitignore",
+    ".prettierignore",
+    ".prettierrc.json",
     "LICENSE",
     "README.md",
+    "eslint.config.js",
     "package-lock.json",
     "package.json"
   ],

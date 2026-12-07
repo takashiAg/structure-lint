@@ -24,6 +24,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      - run: npm run format:check
       - run: npm test
       - run: node bin/structure-lint.js --help
       - run: node bin/structure-lint.js check --manifest configs/directories.json --root .
