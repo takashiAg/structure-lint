@@ -9,6 +9,8 @@ rules:
   - "!.github/workflows/"
   - "!bin/"
   - "!scripts/"
+  - "!skills/"
+  - "!skills/setup-structure-lint/"
   - "!src/"
   - "!test/"
   - "!types/"
