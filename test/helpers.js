@@ -31,6 +31,7 @@ export function writeFixtureFile(root, relative, content) {
  *   git?: boolean
  * }} [options]
  */
+// eslint-disable-next-line complexity -- test fixture setup; not worth splitting.
 export function createFixture(
   t,
   { files = {}, dirs = [], rules, config, configs = {}, git = false } = {},

@@ -4,6 +4,7 @@ import test from 'node:test';
 
 import { ConfigError } from '../src/errors.js';
 import { checkLayout } from '../src/index.js';
+
 import { createFixture, rulesYaml } from './helpers.js';
 
 test('a nested config applies to its own subtree', (t) => {
@@ -280,11 +281,7 @@ test('root, child and grandchild configs merge in depth order', (t) => {
   );
   assert.deepEqual(
     result.configs.map((entry) => entry.name),
-    [
-      '.structure-lint.yaml',
-      'apps/.structure-lint.yaml',
-      'apps/api/.structure-lint.yaml',
-    ],
+    ['.structure-lint.yaml', 'apps/.structure-lint.yaml', 'apps/api/.structure-lint.yaml'],
   );
 });
 

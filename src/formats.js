@@ -95,9 +95,12 @@ export function parseConfigText(text, { source, format }) {
     const { line, column } = offsetToPosition(text, first.offset);
     const problem = printParseErrorCode(first.error);
     const kind = format === 'jsonc' ? 'JSONC' : 'JSON';
-    throw new ConfigError(`${source}: invalid ${kind} at line ${line}, column ${column}: ${problem}`, {
-      code: format === 'jsonc' ? 'CONFIG_INVALID_JSONC' : 'CONFIG_INVALID_JSON',
-    });
+    throw new ConfigError(
+      `${source}: invalid ${kind} at line ${line}, column ${column}: ${problem}`,
+      {
+        code: format === 'jsonc' ? 'CONFIG_INVALID_JSONC' : 'CONFIG_INVALID_JSON',
+      },
+    );
   }
 
   return value;

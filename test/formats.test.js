@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { ConfigError } from '../src/errors.js';
 import { checkLayout } from '../src/index.js';
+
 import { createFixture } from './helpers.js';
 
 /**

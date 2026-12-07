@@ -201,7 +201,6 @@ test('parseConfig reports the failing rule index', () => {
   assert.throws(
     () => parseConfig({ rules: ['*', '!'] }, 'apps/.structure-lint.yaml'),
     (error) =>
-      error instanceof ConfigError &&
-      error.message.includes('apps/.structure-lint.yaml: rules[1]'),
+      error instanceof ConfigError && error.message.includes('apps/.structure-lint.yaml: rules[1]'),
   );
 });

@@ -4,6 +4,7 @@ import test from 'node:test';
 
 import { ConfigError, RootError } from '../src/errors.js';
 import { checkLayout } from '../src/index.js';
+
 import { createFixture } from './helpers.js';
 
 test('the default is allow: an empty rule list accepts any layout', (t) => {
@@ -180,7 +181,7 @@ test('files are not checked: a root-only file layout always passes', (t) => {
     files: {
       'README.md': '',
       'package.json': '',
-      'LICENSE': '',
+      LICENSE: '',
     },
     config: { rules: ['*'] },
   });
@@ -328,7 +329,15 @@ test('a rule may deny everything and explicitly re-allow by subtree', (t) => {
       'apps/api/src/domain/security/policy.ts': '',
     },
     config: {
-      rules: ['*', '!apps/', '!apps/api/', '!apps/api/src/', '!apps/api/src/domain/', '!apps/api/src/domain/entities/', '!apps/api/src/domain/security/'],
+      rules: [
+        '*',
+        '!apps/',
+        '!apps/api/',
+        '!apps/api/src/',
+        '!apps/api/src/domain/',
+        '!apps/api/src/domain/entities/',
+        '!apps/api/src/domain/security/',
+      ],
     },
   });
 

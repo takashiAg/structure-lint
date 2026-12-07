@@ -7,13 +7,7 @@ import { GitError } from './errors.js';
 /**
  * Directory names that are never part of the checked layout, at any depth.
  */
-export const IGNORED_SEGMENTS = new Set([
-  'node_modules',
-  'dist',
-  'coverage',
-  '.git',
-  '.worktrees',
-]);
+export const IGNORED_SEGMENTS = new Set(['node_modules', 'dist', 'coverage', '.git', '.worktrees']);
 
 /**
  * @param {string} candidate
