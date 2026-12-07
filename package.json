@@ -1,7 +1,7 @@
 {
   "name": "@takashiag/structure-lint",
-  "version": "0.1.0",
-  "description": "Allowlist-based repository directory layout guard for CI",
+  "version": "0.2.0",
+  "description": "Gitignore-style repository directory layout guard for CI",
   "keywords": [
     "directory-structure",
     "layout",
@@ -41,14 +41,21 @@
     "src",
     "types",
     "README.md",
+    "README.ja.md",
     "LICENSE"
   ],
   "scripts": {
     "test": "node --test test/*.test.js",
     "lint": "node scripts/lint.mjs",
-    "check": "node bin/structure-lint.js check --manifest configs/directories.json"
+    "check": "node bin/structure-lint.js check --root ."
   },
   "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
     "access": "public"
+  },
+  "dependencies": {
+    "json5": "^2.2.3",
+    "jsonc-parser": "^3.3.1",
+    "yaml": "^2.9.1"
   }
 }

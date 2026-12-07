@@ -1,7 +1,7 @@
 /**
- * Errors thrown for invalid input: unusable roots, unreadable manifests and git
- * failures. Layout violations are not thrown; they are returned in
- * `checkLayout().errors` so callers can decide how to report them.
+ * Errors thrown for invalid input: unusable roots, unreadable or invalid
+ * configuration and git failures. Layout violations are not thrown; they are
+ * returned in `checkLayout().errors` so callers can decide how to report them.
  */
 
 export class LayoutGuardError extends Error {
@@ -17,13 +17,13 @@ export class LayoutGuardError extends Error {
   }
 }
 
-export class ManifestError extends LayoutGuardError {
+export class ConfigError extends LayoutGuardError {
   /**
    * @param {string} message
    * @param {{ code?: string, cause?: unknown }} [options]
    */
   constructor(message, options = {}) {
-    super(message, { code: options.code ?? 'MANIFEST_INVALID', cause: options.cause });
+    super(message, { code: options.code ?? 'CONFIG_INVALID', cause: options.cause });
   }
 }
 

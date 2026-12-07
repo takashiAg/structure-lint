@@ -2,13 +2,13 @@
 import { readFileSync } from 'node:fs';
 import process from 'node:process';
 
-import { DEFAULT_MANIFEST, LayoutGuardError, checkLayout } from '../src/index.js';
+import { CONFIG_FILENAMES, LayoutGuardError, checkLayout } from '../src/index.js';
 
 const packageJson = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
 const USAGE = `structure-lint ${packageJson.version}
 
-Allowlist-based repository directory layout guard.
+Gitignore-style directory layout guard.
 
 Usage:
   structure-lint check [options]
@@ -16,21 +16,28 @@ Usage:
   structure-lint --version
 
 Options:
-  --manifest <path>  Manifest path, relative to the repository root.
-                     Default: ${DEFAULT_MANIFEST}
-  --root <path>      Repository root. Default: the current git worktree.
-  --base <ref>       Git ref holding the previous manifest. Adds allowlist
-                     changes and "declared at <ref>" hints. Default: BASE_SHA,
-                     GITHUB_BASE_SHA, PR_BASE_SHA or GITHUB_BASE_REF when set.
+  --manifest <path>  Check exactly one config file instead of discovering nested
+                     configs. Patterns are relative to that file.
+  --root <path>      Scan root. Default: the current git worktree, then cwd.
   --json             Print the full result as JSON.
   --quiet            Print only warnings and errors.
   -h, --help         Show this help.
   --version          Show the version.
 
+Config discovery:
+  ${CONFIG_FILENAMES.join(', ')}
+  One config per directory. Parent configs are evaluated first; a config in a
+  subdirectory applies only to its own subtree.
+
+Rules:
+  "pattern" denies, "!pattern" re-allows. The default is allow. The last
+  matching rule wins. "*" matches one segment, "**" matches descendants, and a
+  trailing "/" marks a directory-only pattern.
+
 Exit codes:
-  0  layout matches the manifest (warnings allowed)
-  1  layout violations
-  2  invalid usage, manifest or repository root
+  0  no denied directories (warnings allowed)
+  1  denied directories
+  2  invalid usage, config or repository root
 `;
 
 const out = (line = '') => process.stdout.write(`${line}\n`);
@@ -44,9 +51,8 @@ function fail(message) {
 
 function parseArguments(argv) {
   const options = {
-    manifest: DEFAULT_MANIFEST,
+    manifest: undefined,
     root: undefined,
-    base: undefined,
     json: false,
     quiet: false,
   };
@@ -88,11 +94,6 @@ function parseArguments(argv) {
       const { value, nextIndex } = readValue('--root', inline, index);
       options.root = value;
       index = nextIndex;
-    } else if (argument === '--base' || argument.startsWith('--base=')) {
-      const inline = argument.startsWith('--base=') ? argument.slice('--base='.length) : undefined;
-      const { value, nextIndex } = readValue('--base', inline, index);
-      options.base = value;
-      index = nextIndex;
     } else if (argument.startsWith('-')) {
       fail(`unknown option: ${argument}`);
     } else {
@@ -103,25 +104,16 @@ function parseArguments(argv) {
   return options;
 }
 
-function formatBase(base) {
-  const short = base.sha.slice(0, 7);
-  return `${base.ref} (${short})${base.bootstrap ? ', bootstrap' : ''}`;
-}
-
 function printResult(result, { quiet }) {
   if (!quiet) {
     out('structure-lint');
     out(`  root: ${result.root}`);
-    out(`  manifest: ${result.manifest.name}`);
+    const names = result.configs.map((entry) => entry.name);
+    out(`  configs: ${names.length}${names.length > 0 ? ` (${names.join(', ')})` : ''}`);
     out(
       `  scan: ${result.scan.source} (${result.scan.files} files, ${result.scan.directories} directories)`,
     );
-    out(
-      `  declared: ${result.declared.directories} directories, ${result.declared.rootFiles} root files`,
-    );
-    if (result.base) {
-      out(`  base: ${formatBase(result.base)}`);
-    }
+    out(`  rules: ${result.rules.count}`);
   }
 
   for (const warning of result.warnings) {
@@ -134,7 +126,7 @@ function printResult(result, { quiet }) {
 
   if (!result.ok) {
     err('');
-    err(`Layout check failed with ${result.errors.length} error(s). See ${result.manifest.name}.`);
+    err(`Layout check failed with ${result.errors.length} error(s).`);
     process.exitCode = 1;
     return;
   }
@@ -170,7 +162,6 @@ function main() {
     result = checkLayout({
       root: options.root,
       manifest: options.manifest,
-      base: options.base,
     });
   } catch (error) {
     if (error instanceof LayoutGuardError) {
