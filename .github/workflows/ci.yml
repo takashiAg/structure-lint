@@ -26,6 +26,8 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm test
+      - run: npm run coverage
+        if: matrix.node == 20
       - run: node bin/structure-lint.js --help
       - run: node bin/structure-lint.js check --root .
       - run: npm pack --dry-run
