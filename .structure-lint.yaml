@@ -1,0 +1,16 @@
+# structure-lint guards its own layout.
+#
+# The default is allow, so an empty rule list would accept every directory.
+# This repository uses the allowlist recipe: deny every directory with "*",
+# then re-allow the directories that are part of the project.
+rules:
+  - '*'
+  - '!.github/'
+  - '!.github/workflows/'
+  - '!bin/'
+  - '!scripts/'
+  - '!skills/'
+  - '!skills/setup-structure-lint/'
+  - '!src/'
+  - '!test/'
+  - '!types/'

@@ -3,17 +3,19 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-export const MANIFEST_PATH = 'configs/directories.json';
+import YAML from 'yaml';
+
+export const CONFIG_FILE = '.structure-lint.yaml';
 
 /**
  * @param {string} root
- * @param {object} manifest
- * @param {string} [manifestPath]
+ * @param {string} relative
+ * @param {string} content
  */
-export function writeManifest(root, manifest, manifestPath = MANIFEST_PATH) {
-  const file = path.join(root, manifestPath);
+export function writeFixtureFile(root, relative, content) {
+  const file = path.join(root, relative);
   mkdirSync(path.dirname(file), { recursive: true });
-  writeFileSync(file, `${JSON.stringify(manifest, null, 2)}\n`);
+  writeFileSync(file, content);
 }
 
 /**
@@ -23,15 +25,16 @@ export function writeManifest(root, manifest, manifestPath = MANIFEST_PATH) {
  * @param {{
  *   files?: Record<string, string>,
  *   dirs?: string[],
- *   manifest?: object | null,
- *   manifestPath?: string,
+ *   rules?: string[],
+ *   config?: object,
+ *   configs?: Record<string, string>,
  *   git?: boolean
  * }} [options]
  */
 // eslint-disable-next-line complexity -- test fixture setup; not worth splitting.
 export function createFixture(
   t,
-  { files = {}, dirs = [], manifest, manifestPath = MANIFEST_PATH, git = false } = {},
+  { files = {}, dirs = [], rules, config, configs = {}, git = false } = {},
 ) {
   const root = mkdtempSync(path.join(tmpdir(), 'structure-lint-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
@@ -41,13 +44,17 @@ export function createFixture(
   }
 
   for (const [relative, content] of Object.entries(files)) {
-    const file = path.join(root, relative);
-    mkdirSync(path.dirname(file), { recursive: true });
-    writeFileSync(file, content ?? '');
+    writeFixtureFile(root, relative, content ?? '');
   }
 
-  if (manifest !== null && manifest !== undefined) {
-    writeManifest(root, manifest, manifestPath);
+  if (config !== undefined) {
+    writeFixtureFile(root, CONFIG_FILE, YAML.stringify(config));
+  } else if (rules !== undefined) {
+    writeFixtureFile(root, CONFIG_FILE, YAML.stringify({ rules }));
+  }
+
+  for (const [relative, content] of Object.entries(configs)) {
+    writeFixtureFile(root, relative, content);
   }
 
   if (git) {
@@ -100,15 +107,10 @@ export function commitAll(root, message = 'fixture') {
 }
 
 /**
- * @param {object} [overrides]
+ * A YAML config body with the given rules.
+ *
+ * @param {string[]} rules
  */
-export function baseManifest(overrides = {}) {
-  return {
-    directories: ['configs'],
-    rootFiles: ['README.md'],
-    deny: [],
-    openSubtrees: [],
-    exclude: [],
-    ...overrides,
-  };
+export function rulesYaml(rules) {
+  return YAML.stringify({ rules });
 }
