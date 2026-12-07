@@ -434,10 +434,15 @@ git 依存でインストールする場合は `registry-url`/`scope` とトー�
 
 ## 開発
 
+Node.js 20 以上が必要です。
+
 ```sh
-npm test
-npm run lint
-npm run check
+npm ci
+npm test           # Vitest を 1 回実行
+npm run test:watch # 変更を監視して再実行
+npm run coverage   # v8 カバレッジ付きで実行（80% しきい値）
+npm run lint       # 構文とパッケージメタデータの検査
+npm run check      # このリポジトリ自身のレイアウト検査
 npm pack --dry-run
 ```
 

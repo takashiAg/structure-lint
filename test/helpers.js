@@ -19,9 +19,25 @@ export function writeFixtureFile(root, relative, content) {
 }
 
 /**
+ * Run `fn` and return the error it throws. Fails when nothing is thrown.
+ *
+ * @param {() => unknown} fn
+ * @param {string} [message]
+ * @returns {Error}
+ */
+export function captureError(fn, message = 'expected the function to throw') {
+  try {
+    fn();
+  } catch (error) {
+    return error;
+  }
+  throw new Error(message);
+}
+
+/**
  * Create a throwaway repository fixture.
  *
- * @param {import('node:test').TestContext} t
+ * @param {import('vitest').TestContext} t
  * @param {{
  *   files?: Record<string, string>,
  *   dirs?: string[],
@@ -36,7 +52,13 @@ export function createFixture(
   { files = {}, dirs = [], rules, config, configs = {}, git = false } = {},
 ) {
   const root = mkdtempSync(path.join(tmpdir(), 'structure-lint-'));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const cleanup = () => rmSync(root, { recursive: true, force: true });
+
+  if (typeof t?.onTestFinished === 'function') {
+    t.onTestFinished(cleanup);
+  } else {
+    t.after(cleanup);
+  }
 
   for (const relative of dirs) {
     mkdirSync(path.join(root, relative), { recursive: true });

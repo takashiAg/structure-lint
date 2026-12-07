@@ -1,149 +1,150 @@
-import assert from 'node:assert/strict';
-import test from 'node:test';
+import { describe, expect, it } from 'vitest';
 
 import { evaluateRules, matchesRule, parseRule } from '../src/rules.js';
 
-/** @param {string} value */
-const rule = (value) => parseRule(value, 'test');
+describe('rule matching', () => {
+  /** @param {string} value */
+  const rule = (value) => parseRule(value, 'test');
 
-/** @param {string[]} values */
-const rules = (values) => values.map((value) => rule(value));
+  /** @param {string[]} values */
+  const rules = (values) => values.map((value) => rule(value));
 
-test('"*" matches one directory name at any depth', () => {
-  const pattern = rule('*');
+  it('"*" matches one directory name at any depth', () => {
+    const pattern = rule('*');
 
-  assert.equal(matchesRule(pattern, 'apps'), true);
-  assert.equal(matchesRule(pattern, 'apps/api'), true);
-  assert.equal(matchesRule(pattern, 'a/b/c'), true);
-  assert.equal(matchesRule(pattern, 'apps/api/src'), true);
-});
+    expect(matchesRule(pattern, 'apps')).toBe(true);
+    expect(matchesRule(pattern, 'apps/api')).toBe(true);
+    expect(matchesRule(pattern, 'a/b/c')).toBe(true);
+    expect(matchesRule(pattern, 'apps/api/src')).toBe(true);
+  });
 
-test('a bare name matches that name at any depth, not its children', () => {
-  const pattern = rule('apps');
+  it('a bare name matches that name at any depth, not its children', () => {
+    const pattern = rule('apps');
 
-  assert.equal(matchesRule(pattern, 'apps'), true);
-  assert.equal(matchesRule(pattern, 'x/apps'), true);
-  assert.equal(matchesRule(pattern, 'x/y/apps'), true);
-  assert.equal(matchesRule(pattern, 'apps/api'), false);
-});
+    expect(matchesRule(pattern, 'apps')).toBe(true);
+    expect(matchesRule(pattern, 'x/apps')).toBe(true);
+    expect(matchesRule(pattern, 'x/y/apps')).toBe(true);
+    expect(matchesRule(pattern, 'apps/api')).toBe(false);
+  });
 
-test('a bare wildcard name matches a suffix at any depth', () => {
-  const pattern = rule('*.log');
+  it('a bare wildcard name matches a suffix at any depth', () => {
+    const pattern = rule('*.log');
 
-  assert.equal(matchesRule(pattern, 'debug.log'), true);
-  assert.equal(matchesRule(pattern, 'a/debug.log'), true);
-  assert.equal(matchesRule(pattern, 'debug.log/archive'), false);
-});
+    expect(matchesRule(pattern, 'debug.log')).toBe(true);
+    expect(matchesRule(pattern, 'a/debug.log')).toBe(true);
+    expect(matchesRule(pattern, 'debug.log/archive')).toBe(false);
+  });
 
-test('a pattern containing a slash is anchored to the config directory', () => {
-  const pattern = rule('apps/*');
+  it('a pattern containing a slash is anchored to the config directory', () => {
+    const pattern = rule('apps/*');
 
-  assert.equal(matchesRule(pattern, 'apps/api'), true);
-  assert.equal(matchesRule(pattern, 'apps/api/src'), false);
-  assert.equal(matchesRule(pattern, 'x/apps/api'), false);
-});
+    expect(matchesRule(pattern, 'apps/api')).toBe(true);
+    expect(matchesRule(pattern, 'apps/api/src')).toBe(false);
+    expect(matchesRule(pattern, 'x/apps/api')).toBe(false);
+  });
 
-test('"apps/**" matches descendants but not apps itself', () => {
-  const pattern = rule('apps/**');
+  it('"apps/**" matches descendants but not apps itself', () => {
+    const pattern = rule('apps/**');
 
-  assert.equal(matchesRule(pattern, 'apps'), false);
-  assert.equal(matchesRule(pattern, 'apps/api'), true);
-  assert.equal(matchesRule(pattern, 'apps/api/src'), true);
-});
+    expect(matchesRule(pattern, 'apps')).toBe(false);
+    expect(matchesRule(pattern, 'apps/api')).toBe(true);
+    expect(matchesRule(pattern, 'apps/api/src')).toBe(true);
+  });
 
-test('"**/generated" matches that name at any depth', () => {
-  const pattern = rule('**/generated');
+  it('"**/generated" matches that name at any depth', () => {
+    const pattern = rule('**/generated');
 
-  assert.equal(matchesRule(pattern, 'generated'), true);
-  assert.equal(matchesRule(pattern, 'a/generated'), true);
-  assert.equal(matchesRule(pattern, 'a/b/generated'), true);
-  assert.equal(matchesRule(pattern, 'generated/child'), false);
-});
+    expect(matchesRule(pattern, 'generated')).toBe(true);
+    expect(matchesRule(pattern, 'a/generated')).toBe(true);
+    expect(matchesRule(pattern, 'a/b/generated')).toBe(true);
+    expect(matchesRule(pattern, 'generated/child')).toBe(false);
+  });
 
-test('"a/**/b" matches zero or more segments in the middle', () => {
-  const pattern = rule('a/**/b');
+  it('"a/**/b" matches zero or more segments in the middle', () => {
+    const pattern = rule('a/**/b');
 
-  assert.equal(matchesRule(pattern, 'a/b'), true);
-  assert.equal(matchesRule(pattern, 'a/x/b'), true);
-  assert.equal(matchesRule(pattern, 'a/x/y/b'), true);
-  assert.equal(matchesRule(pattern, 'a/b/c'), false);
-});
+    expect(matchesRule(pattern, 'a/b')).toBe(true);
+    expect(matchesRule(pattern, 'a/x/b')).toBe(true);
+    expect(matchesRule(pattern, 'a/x/y/b')).toBe(true);
+    expect(matchesRule(pattern, 'a/b/c')).toBe(false);
+  });
 
-test('a leading slash anchors a bare name to the config directory', () => {
-  const pattern = rule('/apps');
+  it('a leading slash anchors a bare name to the config directory', () => {
+    const pattern = rule('/apps');
 
-  assert.equal(matchesRule(pattern, 'apps'), true);
-  assert.equal(matchesRule(pattern, 'x/apps'), false);
-});
+    expect(matchesRule(pattern, 'apps')).toBe(true);
+    expect(matchesRule(pattern, 'x/apps')).toBe(false);
+  });
 
-test('a trailing slash marks a directory-only rule', () => {
-  const pattern = rule('apps/');
+  it('a trailing slash marks a directory-only rule', () => {
+    const pattern = rule('apps/');
 
-  assert.equal(matchesRule(pattern, 'apps', { isDirectory: true }), true);
-  assert.equal(matchesRule(pattern, 'apps', { isDirectory: false }), false);
-});
+    expect(matchesRule(pattern, 'apps', { isDirectory: true })).toBe(true);
+    expect(matchesRule(pattern, 'apps', { isDirectory: false })).toBe(false);
+  });
 
-test('the last matching rule wins: deny then re-allow', () => {
-  const result = evaluateRules(rules(['*', '!apps/']), 'apps');
+  it('the last matching rule wins: deny then re-allow', () => {
+    const result = evaluateRules(rules(['*', '!apps/']), 'apps');
 
-  assert.equal(result.allowed, true);
-  assert.equal(result.matched.raw, '!apps/');
-});
+    expect(result.allowed).toBe(true);
+    expect(result.matched.raw).toBe('!apps/');
+  });
 
-test('the last matching rule wins: allow then deny', () => {
-  const result = evaluateRules(rules(['!apps/', 'apps/']), 'apps');
+  it('the last matching rule wins: allow then deny', () => {
+    const result = evaluateRules(rules(['!apps/', 'apps/']), 'apps');
 
-  assert.equal(result.allowed, false);
-  assert.equal(result.matched.raw, 'apps/');
-});
+    expect(result.allowed).toBe(false);
+    expect(result.matched.raw).toBe('apps/');
+  });
 
-test('the default is allow when nothing matches', () => {
-  const result = evaluateRules(rules(['apps/']), 'src');
+  it('the default is allow when nothing matches', () => {
+    const result = evaluateRules(rules(['apps/']), 'src');
 
-  assert.equal(result.allowed, true);
-  assert.equal(result.matched, null);
-});
+    expect(result.allowed).toBe(true);
+    expect(result.matched).toBe(null);
+  });
 
-test('a wildcard deny with an explicit allow denies deeper unlisted paths', () => {
-  const list = rules(['*', '!apps/', '!apps/api/']);
+  it('a wildcard deny with an explicit allow denies deeper unlisted paths', () => {
+    const list = rules(['*', '!apps/', '!apps/api/']);
 
-  assert.equal(evaluateRules(list, 'apps').allowed, true);
-  assert.equal(evaluateRules(list, 'apps/api').allowed, true);
-  assert.equal(evaluateRules(list, 'apps/api/src').allowed, false);
-  assert.equal(evaluateRules(list, 'apps/web').allowed, false);
-});
+    expect(evaluateRules(list, 'apps').allowed).toBe(true);
+    expect(evaluateRules(list, 'apps/api').allowed).toBe(true);
+    expect(evaluateRules(list, 'apps/api/src').allowed).toBe(false);
+    expect(evaluateRules(list, 'apps/web').allowed).toBe(false);
+  });
 
-test('"**" on its own matches every directory path', () => {
-  const pattern = rule('**');
+  it('"**" on its own matches every directory path', () => {
+    const pattern = rule('**');
 
-  assert.equal(matchesRule(pattern, 'apps'), true);
-  assert.equal(matchesRule(pattern, 'apps/api/src'), true);
-});
+    expect(matchesRule(pattern, 'apps')).toBe(true);
+    expect(matchesRule(pattern, 'apps/api/src')).toBe(true);
+  });
 
-test('a deny rule on a parent matches its descendants too', () => {
-  const list = rules(['apps/**', '!apps/api/']);
+  it('a deny rule on a parent matches its descendants too', () => {
+    const list = rules(['apps/**', '!apps/api/']);
 
-  assert.equal(evaluateRules(list, 'apps/api').allowed, true);
-  assert.equal(evaluateRules(list, 'apps/api/src').allowed, false);
-});
+    expect(evaluateRules(list, 'apps/api').allowed).toBe(true);
+    expect(evaluateRules(list, 'apps/api/src').allowed).toBe(false);
+  });
 
-test('literal dots are escaped', () => {
-  const pattern = rule('v1.0');
+  it('literal dots are escaped', () => {
+    const pattern = rule('v1.0');
 
-  assert.equal(matchesRule(pattern, 'v1.0'), true);
-  assert.equal(matchesRule(pattern, 'v1x0'), false);
-});
+    expect(matchesRule(pattern, 'v1.0')).toBe(true);
+    expect(matchesRule(pattern, 'v1x0')).toBe(false);
+  });
 
-test('"*" never crosses a slash inside an anchored pattern', () => {
-  const pattern = rule('a/*/c');
+  it('"*" never crosses a slash inside an anchored pattern', () => {
+    const pattern = rule('a/*/c');
 
-  assert.equal(matchesRule(pattern, 'a/b/c'), true);
-  assert.equal(matchesRule(pattern, 'a/b/d/c'), false);
-});
+    expect(matchesRule(pattern, 'a/b/c')).toBe(true);
+    expect(matchesRule(pattern, 'a/b/d/c')).toBe(false);
+  });
 
-test('a bare negation matches the same name, not its children', () => {
-  const list = rules(['apps/api', '!apps']);
+  it('a bare negation matches the same name, not its children', () => {
+    const list = rules(['apps/api', '!apps']);
 
-  assert.equal(evaluateRules(list, 'apps').allowed, true);
-  assert.equal(evaluateRules(list, 'apps/api').allowed, false);
+    expect(evaluateRules(list, 'apps').allowed).toBe(true);
+    expect(evaluateRules(list, 'apps/api').allowed).toBe(false);
+  });
 });

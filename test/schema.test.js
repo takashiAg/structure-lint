@@ -1,207 +1,180 @@
-import assert from 'node:assert/strict';
-import test from 'node:test';
+import { describe, expect, it } from 'vitest';
 
 import { ConfigError } from '../src/errors.js';
 import { parseRule } from '../src/rules.js';
 import { parseConfig } from '../src/schema.js';
+import { captureError } from './helpers.js';
 
-const LEGACY_KEYS = [
-  'allowDirectories',
-  'denyDirectories',
-  'allowRootFiles',
-  'allowRecursive',
-  'skip',
-  'directories',
-  'rootFiles',
-  'deny',
-  'openSubtrees',
-  'exclude',
-  'allowedFiles',
-];
+describe('schema validation', () => {
+  const LEGACY_KEYS = [
+    'allowDirectories',
+    'denyDirectories',
+    'allowRootFiles',
+    'allowRecursive',
+    'skip',
+    'directories',
+    'rootFiles',
+    'deny',
+    'openSubtrees',
+    'exclude',
+    'allowedFiles',
+  ];
 
-test('parseConfig accepts a rules list and keeps order', () => {
-  const config = parseConfig({ rules: ['*', '!apps/', '!apps/api/'] });
+  it('parseConfig accepts a rules list and keeps order', () => {
+    const config = parseConfig({ rules: ['*', '!apps/', '!apps/api/'] });
 
-  assert.deepEqual(
-    config.rules.map((rule) => rule.raw),
-    ['*', '!apps/', '!apps/api/'],
-  );
-  assert.equal(config.rules[0].negated, false);
-  assert.equal(config.rules[1].negated, true);
-});
+    expect(config.rules.map((rule) => rule.raw)).toEqual(['*', '!apps/', '!apps/api/']);
+    expect(config.rules[0].negated).toBe(false);
+    expect(config.rules[1].negated).toBe(true);
+  });
 
-test('parseConfig defaults to an empty rules list', () => {
-  assert.deepEqual(parseConfig({}).rules, []);
-});
+  it('parseConfig defaults to an empty rules list', () => {
+    expect(parseConfig({}).rules).toEqual([]);
+  });
 
-test('parseConfig rejects a non-object top level', () => {
-  for (const value of [null, [], 'rules', 42, true]) {
-    assert.throws(
-      () => parseConfig(value),
-      (error) => error instanceof ConfigError && error.code === 'CONFIG_INVALID',
-      `expected ${JSON.stringify(value)} to be rejected`,
-    );
-  }
-});
+  it('parseConfig rejects a non-object top level', () => {
+    for (const value of [null, [], 'rules', 42, true]) {
+      const error = captureError(() => parseConfig(value), `expected ${JSON.stringify(value)} to be rejected`);
+      expect(error).toBeInstanceOf(ConfigError);
+      expect(error.code).toBe('CONFIG_INVALID');
+    }
+  });
 
-test('parseConfig rejects a rules value that is not an array', () => {
-  for (const value of ['*', 42, {}, false]) {
-    assert.throws(
-      () => parseConfig({ rules: value }),
-      (error) => error instanceof ConfigError && error.code === 'CONFIG_INVALID',
-    );
-  }
-});
+  it('parseConfig rejects a rules value that is not an array', () => {
+    for (const value of ['*', 42, {}, false]) {
+      const error = captureError(() => parseConfig({ rules: value }));
+      expect(error).toBeInstanceOf(ConfigError);
+      expect(error.code).toBe('CONFIG_INVALID');
+    }
+  });
 
-test('parseConfig rejects non-string rules', () => {
-  for (const value of [1, null, true, [], { pattern: '*' }]) {
-    assert.throws(
-      () => parseConfig({ rules: [value] }),
-      (error) => error instanceof ConfigError && error.code === 'CONFIG_INVALID_VALUE',
-    );
-  }
-});
+  it('parseConfig rejects non-string rules', () => {
+    for (const value of [1, null, true, [], { pattern: '*' }]) {
+      const error = captureError(() => parseConfig({ rules: [value] }));
+      expect(error).toBeInstanceOf(ConfigError);
+      expect(error.code).toBe('CONFIG_INVALID_VALUE');
+    }
+  });
 
-test('parseConfig rejects unknown keys', () => {
-  assert.throws(
-    () => parseConfig({ rules: [], allow: ['apps'] }),
-    (error) => error instanceof ConfigError && error.code === 'CONFIG_UNKNOWN_KEY',
-  );
-});
+  it('parseConfig rejects unknown keys', () => {
+    const error = captureError(() => parseConfig({ rules: [], allow: ['apps'] }));
+    expect(error).toBeInstanceOf(ConfigError);
+    expect(error.code).toBe('CONFIG_UNKNOWN_KEY');
+  });
 
-test('parseConfig rejects every key from the old allow/deny schema', () => {
-  for (const key of LEGACY_KEYS) {
-    assert.throws(
-      () => parseConfig({ [key]: [] }),
-      (error) =>
-        error instanceof ConfigError &&
-        error.code === 'CONFIG_LEGACY_KEY' &&
-        error.message.includes(`"${key}"`) &&
-        error.message.includes('rules'),
-      `expected ${key} to raise a migration error`,
-    );
-  }
-});
+  it('parseConfig rejects every key from the old allow/deny schema', () => {
+    for (const key of LEGACY_KEYS) {
+      const error = captureError(() => parseConfig({ [key]: [] }), `expected ${key} to raise a migration error`);
+      expect(error).toBeInstanceOf(ConfigError);
+      expect(error.code).toBe('CONFIG_LEGACY_KEY');
+      expect(error.message).toContain(`"${key}"`);
+      expect(error.message).toContain('rules');
+    }
+  });
 
-test('parseConfig names every old key when several are present', () => {
-  assert.throws(
-    () => parseConfig({ allowDirectories: [], deny: [] }),
-    (error) =>
-      error instanceof ConfigError &&
-      error.code === 'CONFIG_LEGACY_KEY' &&
-      error.message.includes('allowDirectories') &&
-      error.message.includes('deny') &&
-      error.message.includes('README.md'),
-  );
-});
+  it('parseConfig names every old key when several are present', () => {
+    const error = captureError(() => parseConfig({ allowDirectories: [], deny: [] }));
+    expect(error).toBeInstanceOf(ConfigError);
+    expect(error.code).toBe('CONFIG_LEGACY_KEY');
+    expect(error.message).toContain('allowDirectories');
+    expect(error.message).toContain('deny');
+    expect(error.message).toContain('README.md');
+  });
 
-test('parseConfig rejects object entries from the old schema', () => {
-  assert.throws(
-    () => parseConfig({ rules: [{ path: 'apps', summary: 'applications' }] }),
-    (error) => error instanceof ConfigError && error.code === 'CONFIG_INVALID_VALUE',
-  );
-});
+  it('parseConfig rejects object entries from the old schema', () => {
+    const error = captureError(() => parseConfig({ rules: [{ path: 'apps', summary: 'applications' }] }));
+    expect(error).toBeInstanceOf(ConfigError);
+    expect(error.code).toBe('CONFIG_INVALID_VALUE');
+  });
 
-test('parseRule accepts the supported pattern forms', () => {
-  for (const value of [
-    '*',
-    '**',
-    'apps',
-    'apps/',
-    '!apps/',
-    '/apps',
-    '/apps/',
-    'src/*',
-    'a/**/b',
-    '**/generated/',
-    'foo bar',
-    'v1.0',
-  ]) {
-    const rule = parseRule(value, 'test');
-    assert.equal(rule.raw, value);
-    assert.equal(typeof rule.regex.test, 'function');
-  }
-});
+  it('parseRule accepts the supported pattern forms', () => {
+    for (const value of [
+      '*',
+      '**',
+      'apps',
+      'apps/',
+      '!apps/',
+      '/apps',
+      '/apps/',
+      'src/*',
+      'a/**/b',
+      '**/generated/',
+      'foo bar',
+      'v1.0',
+    ]) {
+      const rule = parseRule(value, 'test');
+      expect(rule.raw).toBe(value);
+      expect(typeof rule.regex.test).toBe('function');
+    }
+  });
 
-test('parseRule records negation, anchoring and directory-only flags', () => {
-  const negated = parseRule('!apps/', 'test');
-  assert.equal(negated.negated, true);
-  assert.equal(negated.pattern, 'apps');
-  assert.equal(negated.directoryOnly, true);
-  assert.equal(negated.anchored, false);
+  it('parseRule records negation, anchoring and directory-only flags', () => {
+    const negated = parseRule('!apps/', 'test');
+    expect(negated.negated).toBe(true);
+    expect(negated.pattern).toBe('apps');
+    expect(negated.directoryOnly).toBe(true);
+    expect(negated.anchored).toBe(false);
 
-  const anchored = parseRule('/apps/', 'test');
-  assert.equal(anchored.anchored, true);
-  assert.equal(anchored.directoryOnly, true);
+    const anchored = parseRule('/apps/', 'test');
+    expect(anchored.anchored).toBe(true);
+    expect(anchored.directoryOnly).toBe(true);
 
-  const nested = parseRule('apps/api', 'test');
-  assert.equal(nested.anchored, true);
-  assert.equal(nested.directoryOnly, false);
-});
+    const nested = parseRule('apps/api', 'test');
+    expect(nested.anchored).toBe(true);
+    expect(nested.directoryOnly).toBe(false);
+  });
 
-test('parseRule rejects empty and malformed negation', () => {
-  for (const value of ['', '!', '!!foo']) {
-    assert.throws(
-      () => parseRule(value, 'test'),
-      (error) => error instanceof ConfigError && error.code === 'CONFIG_INVALID_PATTERN',
-      `expected ${JSON.stringify(value)} to be rejected`,
-    );
-  }
-});
+  it('parseRule rejects empty and malformed negation', () => {
+    for (const value of ['', '!', '!!foo']) {
+      const error = captureError(() => parseRule(value, 'test'), `expected ${JSON.stringify(value)} to be rejected`);
+      expect(error).toBeInstanceOf(ConfigError);
+      expect(error.code).toBe('CONFIG_INVALID_PATTERN');
+    }
+  });
 
-test('parseRule rejects paths that escape the config directory', () => {
-  for (const value of ['../foo', 'foo/../bar', './foo', '.', 'foo/.', '/', '//foo']) {
-    assert.throws(
-      () => parseRule(value, 'test'),
-      (error) => error instanceof ConfigError && error.code === 'CONFIG_INVALID_PATTERN',
-      `expected ${JSON.stringify(value)} to be rejected`,
-    );
-  }
-});
+  it('parseRule rejects paths that escape the config directory', () => {
+    for (const value of ['../foo', 'foo/../bar', './foo', '.', 'foo/.', '/', '//foo']) {
+      const error = captureError(() => parseRule(value, 'test'), `expected ${JSON.stringify(value)} to be rejected`);
+      expect(error).toBeInstanceOf(ConfigError);
+      expect(error.code).toBe('CONFIG_INVALID_PATTERN');
+    }
+  });
 
-test('parseRule rejects backslashes and Windows absolute paths', () => {
-  for (const value of ['foo\\bar', 'C:/foo', 'C:\\foo']) {
-    assert.throws(
-      () => parseRule(value, 'test'),
-      (error) => error instanceof ConfigError && error.code === 'CONFIG_INVALID_PATTERN',
-      `expected ${JSON.stringify(value)} to be rejected`,
-    );
-  }
-});
+  it('parseRule rejects backslashes and Windows absolute paths', () => {
+    for (const value of ['foo\\bar', 'C:/foo', 'C:\\foo']) {
+      const error = captureError(() => parseRule(value, 'test'), `expected ${JSON.stringify(value)} to be rejected`);
+      expect(error).toBeInstanceOf(ConfigError);
+      expect(error.code).toBe('CONFIG_INVALID_PATTERN');
+    }
+  });
 
-test('parseRule rejects empty path segments', () => {
-  for (const value of ['foo//bar', 'foo///bar']) {
-    assert.throws(
-      () => parseRule(value, 'test'),
-      (error) => error instanceof ConfigError && error.code === 'CONFIG_INVALID_PATTERN',
-    );
-  }
-});
+  it('parseRule rejects empty path segments', () => {
+    for (const value of ['foo//bar', 'foo///bar']) {
+      const error = captureError(() => parseRule(value, 'test'));
+      expect(error).toBeInstanceOf(ConfigError);
+      expect(error.code).toBe('CONFIG_INVALID_PATTERN');
+    }
+  });
 
-test('parseRule rejects unsupported glob syntax', () => {
-  for (const value of ['?', 'foo?', '[abc]', 'foo[0]', '{a,b}', 'foo***']) {
-    assert.throws(
-      () => parseRule(value, 'test'),
-      (error) => error instanceof ConfigError && error.code === 'CONFIG_UNSUPPORTED_PATTERN',
-      `expected ${JSON.stringify(value)} to be rejected as unsupported glob`,
-    );
-  }
-});
+  it('parseRule rejects unsupported glob syntax', () => {
+    for (const value of ['?', 'foo?', '[abc]', 'foo[0]', '{a,b}', 'foo***']) {
+      const error = captureError(() => parseRule(value, 'test'), `expected ${JSON.stringify(value)} to be rejected as unsupported glob`);
+      expect(error).toBeInstanceOf(ConfigError);
+      expect(error.code).toBe('CONFIG_UNSUPPORTED_PATTERN');
+    }
+  });
 
-test('parseRule rejects leading and trailing whitespace', () => {
-  for (const value of [' foo', 'foo ', ' foo ']) {
-    assert.throws(
-      () => parseRule(value, 'test'),
-      (error) => error instanceof ConfigError && error.code === 'CONFIG_INVALID_PATTERN',
-    );
-  }
-});
+  it('parseRule rejects leading and trailing whitespace', () => {
+    for (const value of [' foo', 'foo ', ' foo ']) {
+      const error = captureError(() => parseRule(value, 'test'));
+      expect(error).toBeInstanceOf(ConfigError);
+      expect(error.code).toBe('CONFIG_INVALID_PATTERN');
+    }
+  });
 
-test('parseConfig reports the failing rule index', () => {
-  assert.throws(
-    () => parseConfig({ rules: ['*', '!'] }, 'apps/.structure-lint.yaml'),
-    (error) =>
-      error instanceof ConfigError &&
-      error.message.includes('apps/.structure-lint.yaml: rules[1]'),
-  );
+  it('parseConfig reports the failing rule index', () => {
+    const error = captureError(() => parseConfig({ rules: ['*', '!'] }, 'apps/.structure-lint.yaml'));
+    expect(error).toBeInstanceOf(ConfigError);
+    expect(error.message).toContain('apps/.structure-lint.yaml: rules[1]');
+  });
 });

@@ -434,10 +434,15 @@ Ignored at any depth: `node_modules`, `dist`, `coverage`, `.git`, and `.worktree
 
 ## Development
 
+Requires Node.js 20 or newer.
+
 ```sh
-npm test
-npm run lint
-npm run check
+npm ci
+npm test           # run the Vitest suite once
+npm run test:watch # re-run tests on change
+npm run coverage   # Vitest with v8 coverage (80% thresholds)
+npm run lint       # syntax and package metadata checks
+npm run check      # check this repository's own layout
 npm pack --dry-run
 ```
 
