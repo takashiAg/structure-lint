@@ -2,8 +2,8 @@ import { statSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 
-import { GitError, RootError } from './errors.js';
 import { configsForDirectory, loadConfigs, relativeToConfig } from './config.js';
+import { RootError } from './errors.js';
 import { directoryDepth } from './paths.js';
 import { matchesRule } from './rules.js';
 import { gitToplevel, listFiles } from './scan.js';
@@ -108,6 +108,7 @@ function hasDeniedAncestor(directory, denied) {
  *   warnings: Array<{ severity: 'warning', code: string, path: string, message: string }>
  * }}
  */
+// eslint-disable-next-line complexity -- orchestration keeps one scan pass
 export function checkLayout(options = {}) {
   const settings = options ?? {};
   const root = resolveRoot(settings.root);
@@ -172,10 +173,7 @@ export function checkLayout(options = {}) {
   errors.sort((left, right) => left.path.localeCompare(right.path));
 
   const primary = loaded.configs.find((entry) => entry.dir === '') ?? loaded.configs[0];
-  const ruleCount = loaded.configs.reduce(
-    (total, entry) => total + entry.config.rules.length,
-    0,
-  );
+  const ruleCount = loaded.configs.reduce((total, entry) => total + entry.config.rules.length, 0);
 
   return {
     ok: errors.length === 0,

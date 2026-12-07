@@ -16,10 +16,10 @@ To stop new directories, opt in explicitly:
 
 ```yaml
 rules:
-  - "*"          # deny every directory
-  - "!apps/"     # then re-allow the directories you own
-  - "!apps/api/"
-  - "!apps/api/src/"
+  - '*' # deny every directory
+  - '!apps/' # then re-allow the directories you own
+  - '!apps/api/'
+  - '!apps/api/src/'
 ```
 
 With that config, `apps/web` or `apps/api/src/domain` fails the check until a matching `!` rule is added. If you only write `rules: []`, everything passes.
@@ -79,14 +79,14 @@ Create `.structure-lint.yaml` at the repository root:
 
 ```yaml
 rules:
-  - "*"
-  - "!apps/"
-  - "!apps/api/"
-  - "!apps/api/src/"
-  - "!apps/web/"
-  - "!packages/"
-  - "!scripts/"
-  - "!test/"
+  - '*'
+  - '!apps/'
+  - '!apps/api/'
+  - '!apps/api/src/'
+  - '!apps/web/'
+  - '!packages/'
+  - '!scripts/'
+  - '!test/'
 ```
 
 Run the guard:
@@ -103,8 +103,8 @@ The schema has exactly one key:
 
 ```yaml
 rules:
-  - "pattern"
-  - "!pattern"
+  - 'pattern'
+  - '!pattern'
 ```
 
 `rules` must be an array of strings. `{}` and `rules: []` are valid and allow everything. Any other key is rejected with `CONFIG_UNKNOWN_KEY`.
@@ -115,17 +115,17 @@ A rule denies a matching directory. A leading `!` re-allows it. Rules are evalua
 
 Patterns are relative to the directory containing the config file.
 
-| Pattern | Meaning |
-| --- | --- |
-| `apps` | A directory named `apps` at any depth. |
-| `apps/api` | Exactly `apps/api`, anchored to the config directory. |
-| `apps/*` | One directory directly under `apps`; `*` never crosses `/`. |
-| `apps/**` | Every descendant of `apps` (not `apps` itself). |
-| `**/generated` | A directory named `generated` at any depth. |
-| `a/**/b` | `a/b`, `a/x/b`, `a/x/y/b`, ... |
-| `/apps` | Anchored to the config directory; does not match `vendor/apps`. |
-| `apps/` | Directory-only. Accepted for gitignore compatibility; the guard only checks directories anyway. |
-| `!apps/api/` | Re-allow a path denied by an earlier rule. |
+| Pattern        | Meaning                                                                                         |
+| -------------- | ----------------------------------------------------------------------------------------------- |
+| `apps`         | A directory named `apps` at any depth.                                                          |
+| `apps/api`     | Exactly `apps/api`, anchored to the config directory.                                           |
+| `apps/*`       | One directory directly under `apps`; `*` never crosses `/`.                                     |
+| `apps/**`      | Every descendant of `apps` (not `apps` itself).                                                 |
+| `**/generated` | A directory named `generated` at any depth.                                                     |
+| `a/**/b`       | `a/b`, `a/x/b`, `a/x/y/b`, ...                                                                  |
+| `/apps`        | Anchored to the config directory; does not match `vendor/apps`.                                 |
+| `apps/`        | Directory-only. Accepted for gitignore compatibility; the guard only checks directories anyway. |
+| `!apps/api/`   | Re-allow a path denied by an earlier rule.                                                      |
 
 Supported wildcards are `*` and `**`. Other glob syntax (`?`, `[...]`, `{...}`) is rejected with `CONFIG_UNSUPPORTED_PATTERN` rather than treated as a literal.
 
@@ -135,8 +135,8 @@ Paths are strict POSIX. Empty patterns, `./`, `..`, backslashes, absolute paths,
 
 ```yaml
 rules:
-  - "apps/**"       # deny the whole subtree
-  - "!apps/api/"    # but allow this one directory
+  - 'apps/**' # deny the whole subtree
+  - '!apps/api/' # but allow this one directory
 ```
 
 For `apps/api`, the second rule matches last and allows it. For `apps/api/src`, only `apps/**` matches, so it stays denied. Denying a directory also denies its descendants; a config inside a denied directory cannot re-include itself, because the parent is already excluded.
@@ -172,11 +172,7 @@ All five formats share the same schema:
 ```jsonc
 // .structure-lint.jsonc
 {
-  "rules": [
-    "*",
-    "!apps/",
-    "!apps/**",
-  ],
+  "rules": ["*", "!apps/", "!apps/**"],
 }
 ```
 
@@ -301,12 +297,12 @@ Invalid input throws typed errors. `ConfigError`, `RootError`, and `GitError` al
 
 ```yaml
 rules:
-  - "*"
-  - "!apps/"
-  - "!apps/api/"
-  - "!apps/api/src/"
-  - "!packages/"
-  - "!scripts/"
+  - '*'
+  - '!apps/'
+  - '!apps/api/'
+  - '!apps/api/src/'
+  - '!packages/'
+  - '!scripts/'
 ```
 
 Every allowed directory needs its own `!` rule. New directories are denied. This is the closest equivalent to the old allowlist schema.
@@ -315,9 +311,9 @@ Every allowed directory needs its own `!` rule. New directories are denied. This
 
 ```yaml
 rules:
-  - "**/generated/"
-  - "**/dist/"
-  - "**/coverage/"
+  - '**/generated/'
+  - '**/dist/'
+  - '**/coverage/'
 ```
 
 `dist` and `coverage` are also skipped by the scanner at any depth, so these rules are mostly documentation; `generated` is not skipped.
@@ -326,10 +322,10 @@ rules:
 
 ```yaml
 rules:
-  - "*"
-  - "!apps/"
-  - "!apps/api/"
-  - "!apps/api/**"
+  - '*'
+  - '!apps/'
+  - '!apps/api/'
+  - '!apps/api/**'
 ```
 
 `apps/api/**` allows every descendant of `apps/api`, including future directories. Do not combine this with the "stop new directories" recipe if you want strict control below that point.
@@ -340,18 +336,18 @@ Root `.structure-lint.yaml`:
 
 ```yaml
 rules:
-  - "*"
-  - "!apps/"
+  - '*'
+  - '!apps/'
 ```
 
 `apps/api/.structure-lint.yaml`:
 
 ```yaml
 rules:
-  - "!src/"
-  - "src/domain/security/"
-  - "!src/domain/entities/"
-  - "!src/domain/entities/**"
+  - '!src/'
+  - 'src/domain/security/'
+  - '!src/domain/entities/'
+  - '!src/domain/entities/**'
 ```
 
 The child config re-allows `src`, denies the security slice, and opens the entities subtree. Patterns are relative to `apps/api`.
@@ -360,15 +356,15 @@ The child config re-allows `src`, denies the security slice, and opens the entit
 
 The previous allow/deny schema (`allowDirectories`, `denyDirectories`, `allowRootFiles`, `allowRecursive`, `skip`, and the older aliases `directories`, `rootFiles`, `deny`, `openSubtrees`, `exclude`, `allowedFiles`) is rejected with `CONFIG_LEGACY_KEY`. There is no compatibility mode: rename or rewrite the config.
 
-| Old | New |
-| --- | --- |
-| `directories` / `allowDirectories` | `rules: ["*", "!dir/", ...]` (one `!` per allowed directory) |
-| `deny` / `denyDirectories` | `rules: ["path/"]` (a pattern denies) |
-| `openSubtrees` / `allowRecursive` | `rules: ["!path/", "!path/**"]` |
-| `exclude` / `skip` | No direct equivalent; the default is allow. Remove the entries. If a parent rule denies the subtree, add `!path/**`. |
-| `rootFiles` / `allowRootFiles` / `allowedFiles` | Files are no longer checked. Remove the entries. |
-| `--manifest configs/directories.json` | `--manifest .structure-lint.yaml` (patterns relative to the file) |
-| `--base <ref>` | Removed. Rules are patterns, so there is no allowlist diff to report. |
+| Old                                             | New                                                                                                                  |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `directories` / `allowDirectories`              | `rules: ["*", "!dir/", ...]` (one `!` per allowed directory)                                                         |
+| `deny` / `denyDirectories`                      | `rules: ["path/"]` (a pattern denies)                                                                                |
+| `openSubtrees` / `allowRecursive`               | `rules: ["!path/", "!path/**"]`                                                                                      |
+| `exclude` / `skip`                              | No direct equivalent; the default is allow. Remove the entries. If a parent rule denies the subtree, add `!path/**`. |
+| `rootFiles` / `allowRootFiles` / `allowedFiles` | Files are no longer checked. Remove the entries.                                                                     |
+| `--manifest configs/directories.json`           | `--manifest .structure-lint.yaml` (patterns relative to the file)                                                    |
+| `--base <ref>`                                  | Removed. Rules are patterns, so there is no allowlist diff to report.                                                |
 
 Behavior changes to account for:
 
@@ -384,12 +380,12 @@ Minimal migration:
 # before: allowlist manifest
 # after: deny everything, then re-allow the old entries
 rules:
-  - "*"
-  - "!apps/"
-  - "!apps/api/"
-  - "!apps/web/"
-  - "!src/"
-  - "!test/"
+  - '*'
+  - '!apps/'
+  - '!apps/api/'
+  - '!apps/web/'
+  - '!src/'
+  - '!test/'
 ```
 
 ## CI

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ConfigError } from '../src/errors.js';
 import { parseRule } from '../src/rules.js';
 import { parseConfig } from '../src/schema.js';
+
 import { captureError } from './helpers.js';
 
 describe('schema validation', () => {
@@ -34,7 +35,10 @@ describe('schema validation', () => {
 
   it('parseConfig rejects a non-object top level', () => {
     for (const value of [null, [], 'rules', 42, true]) {
-      const error = captureError(() => parseConfig(value), `expected ${JSON.stringify(value)} to be rejected`);
+      const error = captureError(
+        () => parseConfig(value),
+        `expected ${JSON.stringify(value)} to be rejected`,
+      );
       expect(error).toBeInstanceOf(ConfigError);
       expect(error.code).toBe('CONFIG_INVALID');
     }
@@ -64,7 +68,10 @@ describe('schema validation', () => {
 
   it('parseConfig rejects every key from the old allow/deny schema', () => {
     for (const key of LEGACY_KEYS) {
-      const error = captureError(() => parseConfig({ [key]: [] }), `expected ${key} to raise a migration error`);
+      const error = captureError(
+        () => parseConfig({ [key]: [] }),
+        `expected ${key} to raise a migration error`,
+      );
       expect(error).toBeInstanceOf(ConfigError);
       expect(error.code).toBe('CONFIG_LEGACY_KEY');
       expect(error.message).toContain(`"${key}"`);
@@ -82,7 +89,9 @@ describe('schema validation', () => {
   });
 
   it('parseConfig rejects object entries from the old schema', () => {
-    const error = captureError(() => parseConfig({ rules: [{ path: 'apps', summary: 'applications' }] }));
+    const error = captureError(() =>
+      parseConfig({ rules: [{ path: 'apps', summary: 'applications' }] }),
+    );
     expect(error).toBeInstanceOf(ConfigError);
     expect(error.code).toBe('CONFIG_INVALID_VALUE');
   });
@@ -126,7 +135,10 @@ describe('schema validation', () => {
 
   it('parseRule rejects empty and malformed negation', () => {
     for (const value of ['', '!', '!!foo']) {
-      const error = captureError(() => parseRule(value, 'test'), `expected ${JSON.stringify(value)} to be rejected`);
+      const error = captureError(
+        () => parseRule(value, 'test'),
+        `expected ${JSON.stringify(value)} to be rejected`,
+      );
       expect(error).toBeInstanceOf(ConfigError);
       expect(error.code).toBe('CONFIG_INVALID_PATTERN');
     }
@@ -134,7 +146,10 @@ describe('schema validation', () => {
 
   it('parseRule rejects paths that escape the config directory', () => {
     for (const value of ['../foo', 'foo/../bar', './foo', '.', 'foo/.', '/', '//foo']) {
-      const error = captureError(() => parseRule(value, 'test'), `expected ${JSON.stringify(value)} to be rejected`);
+      const error = captureError(
+        () => parseRule(value, 'test'),
+        `expected ${JSON.stringify(value)} to be rejected`,
+      );
       expect(error).toBeInstanceOf(ConfigError);
       expect(error.code).toBe('CONFIG_INVALID_PATTERN');
     }
@@ -142,7 +157,10 @@ describe('schema validation', () => {
 
   it('parseRule rejects backslashes and Windows absolute paths', () => {
     for (const value of ['foo\\bar', 'C:/foo', 'C:\\foo']) {
-      const error = captureError(() => parseRule(value, 'test'), `expected ${JSON.stringify(value)} to be rejected`);
+      const error = captureError(
+        () => parseRule(value, 'test'),
+        `expected ${JSON.stringify(value)} to be rejected`,
+      );
       expect(error).toBeInstanceOf(ConfigError);
       expect(error.code).toBe('CONFIG_INVALID_PATTERN');
     }
@@ -158,7 +176,10 @@ describe('schema validation', () => {
 
   it('parseRule rejects unsupported glob syntax', () => {
     for (const value of ['?', 'foo?', '[abc]', 'foo[0]', '{a,b}', 'foo***']) {
-      const error = captureError(() => parseRule(value, 'test'), `expected ${JSON.stringify(value)} to be rejected as unsupported glob`);
+      const error = captureError(
+        () => parseRule(value, 'test'),
+        `expected ${JSON.stringify(value)} to be rejected as unsupported glob`,
+      );
       expect(error).toBeInstanceOf(ConfigError);
       expect(error.code).toBe('CONFIG_UNSUPPORTED_PATTERN');
     }
@@ -173,7 +194,9 @@ describe('schema validation', () => {
   });
 
   it('parseConfig reports the failing rule index', () => {
-    const error = captureError(() => parseConfig({ rules: ['*', '!'] }, 'apps/.structure-lint.yaml'));
+    const error = captureError(() =>
+      parseConfig({ rules: ['*', '!'] }, 'apps/.structure-lint.yaml'),
+    );
     expect(error).toBeInstanceOf(ConfigError);
     expect(error.message).toContain('apps/.structure-lint.yaml: rules[1]');
   });

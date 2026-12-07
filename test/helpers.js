@@ -47,6 +47,7 @@ export function captureError(fn, message = 'expected the function to throw') {
  *   git?: boolean
  * }} [options]
  */
+// eslint-disable-next-line complexity -- fixture builder handles many optional inputs
 export function createFixture(
   t,
   { files = {}, dirs = [], rules, config, configs = {}, git = false } = {},

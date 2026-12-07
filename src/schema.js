@@ -62,10 +62,9 @@ export function parseConfig(raw, source = 'config') {
 
   for (const key of Object.keys(raw)) {
     if (!CONFIG_KEYS.includes(key)) {
-      throw new ConfigError(
-        `${source}: unknown key "${key}". The only supported key is "rules".`,
-        { code: 'CONFIG_UNKNOWN_KEY' },
-      );
+      throw new ConfigError(`${source}: unknown key "${key}". The only supported key is "rules".`, {
+        code: 'CONFIG_UNKNOWN_KEY',
+      });
     }
   }
 
@@ -76,9 +75,7 @@ export function parseConfig(raw, source = 'config') {
     });
   }
 
-  const rules = described.map((value, index) =>
-    parseRule(value, `${source}: rules[${index}]`),
-  );
+  const rules = described.map((value, index) => parseRule(value, `${source}: rules[${index}]`));
 
   return { rules };
 }

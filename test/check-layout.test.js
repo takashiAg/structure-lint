@@ -1,8 +1,10 @@
-import { describe, expect, it } from 'vitest';
 import path from 'node:path';
+
+import { describe, expect, it } from 'vitest';
 
 import { ConfigError, RootError } from '../src/errors.js';
 import { checkLayout } from '../src/index.js';
+
 import { captureError, createFixture } from './helpers.js';
 
 describe('checkLayout (integration)', () => {
@@ -31,7 +33,9 @@ describe('checkLayout (integration)', () => {
     const result = checkLayout({ root });
 
     expect(result.ok).toBe(false);
-    expect(result.errors.map((error) => [error.code, error.path])).toEqual([['DIRECTORY_DENIED', 'apps/web']]);
+    expect(result.errors.map((error) => [error.code, error.path])).toEqual([
+      ['DIRECTORY_DENIED', 'apps/web'],
+    ]);
     expect(result.errors[0].rule).toBe('apps/web/');
     expect(result.errors[0].config).toBe('.structure-lint.yaml');
     expect(result.errors[0].message).toMatch(/Add a later "!apps\/web\/"/);
@@ -159,7 +163,7 @@ describe('checkLayout (integration)', () => {
       files: {
         'README.md': '',
         'package.json': '',
-        'LICENSE': '',
+        LICENSE: '',
       },
       config: { rules: ['*'] },
     });
@@ -229,7 +233,9 @@ describe('checkLayout (integration)', () => {
 
     expect(result.config.name).toBe('.structure-lint.yaml');
     expect(result.config.path).toBe(path.join(root, '.structure-lint.yaml'));
-    expect(result.configs).toEqual([ { name: '.structure-lint.yaml', dir: '', format: 'yaml', rules: 2, }, ]);
+    expect(result.configs).toEqual([
+      { name: '.structure-lint.yaml', dir: '', format: 'yaml', rules: 2 },
+    ]);
     expect(result.rules).toEqual({ count: 2 });
   });
 
@@ -245,7 +251,10 @@ describe('checkLayout (integration)', () => {
 
     const result = checkLayout({ root });
 
-    expect(result.errors.map((error) => error.path)).toEqual(['apps/api/src/generated', 'apps/generated']);
+    expect(result.errors.map((error) => error.path)).toEqual([
+      'apps/api/src/generated',
+      'apps/generated',
+    ]);
   });
 
   it('"apps/**" denies descendants but not apps itself', (t) => {
@@ -291,7 +300,15 @@ describe('checkLayout (integration)', () => {
         'apps/api/src/domain/security/policy.ts': '',
       },
       config: {
-        rules: ['*', '!apps/', '!apps/api/', '!apps/api/src/', '!apps/api/src/domain/', '!apps/api/src/domain/entities/', '!apps/api/src/domain/security/'],
+        rules: [
+          '*',
+          '!apps/',
+          '!apps/api/',
+          '!apps/api/src/',
+          '!apps/api/src/domain/',
+          '!apps/api/src/domain/entities/',
+          '!apps/api/src/domain/security/',
+        ],
       },
     });
 

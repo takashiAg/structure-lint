@@ -216,8 +216,7 @@ export function configsForDirectory(configs, directory) {
     )
     .sort(
       (left, right) =>
-        directoryDepth(left.dir) - directoryDepth(right.dir) ||
-        left.dir.localeCompare(right.dir),
+        directoryDepth(left.dir) - directoryDepth(right.dir) || left.dir.localeCompare(right.dir),
     );
 }
 

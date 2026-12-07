@@ -3,7 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { configsForDirectory, relativeToConfig } from '../src/config.js';
 
 /** @param {string} dir */
-const config = (dir) => ({ dir, file: dir === '' ? '.structure-lint.yaml' : `${dir}/.structure-lint.yaml`, config: { rules: [] } });
+const config = (dir) => ({
+  dir,
+  file: dir === '' ? '.structure-lint.yaml' : `${dir}/.structure-lint.yaml`,
+  config: { rules: [] },
+});
 
 describe('config (unit)', () => {
   describe('configsForDirectory', () => {

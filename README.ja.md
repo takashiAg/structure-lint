@@ -16,10 +16,10 @@
 
 ```yaml
 rules:
-  - "*"          # すべてのディレクトリを拒否
-  - "!apps/"     # 管理しているディレクトリだけ再許可
-  - "!apps/api/"
-  - "!apps/api/src/"
+  - '*' # すべてのディレクトリを拒否
+  - '!apps/' # 管理しているディレクトリだけ再許可
+  - '!apps/api/'
+  - '!apps/api/src/'
 ```
 
 この設定では、`apps/web` や `apps/api/src/domain` は一致する `!` ルールを追加するまで失敗します。`rules: []` だけ書くと、すべて通ります。
@@ -79,14 +79,14 @@ npm install --save-dev "git+https://github.com/takashiAg/structure-lint.git#v0.2
 
 ```yaml
 rules:
-  - "*"
-  - "!apps/"
-  - "!apps/api/"
-  - "!apps/api/src/"
-  - "!apps/web/"
-  - "!packages/"
-  - "!scripts/"
-  - "!test/"
+  - '*'
+  - '!apps/'
+  - '!apps/api/'
+  - '!apps/api/src/'
+  - '!apps/web/'
+  - '!packages/'
+  - '!scripts/'
+  - '!test/'
 ```
 
 ガードを実行します。
@@ -103,8 +103,8 @@ npx structure-lint check --root .
 
 ```yaml
 rules:
-  - "pattern"
-  - "!pattern"
+  - 'pattern'
+  - '!pattern'
 ```
 
 `rules` は文字列の配列です。`{}` と `rules: []` は有効で、すべて許可します。それ以外のキーは `CONFIG_UNKNOWN_KEY` で拒否されます。
@@ -115,17 +115,17 @@ rules:
 
 パターンは設定ファイルがあるディレクトリからの相対パスです。
 
-| パターン | 意味 |
-| --- | --- |
-| `apps` | 任意の深さにある `apps` という名前のディレクトリ。 |
-| `apps/api` | 設定ディレクトリ直下の `apps/api` に固定。 |
-| `apps/*` | `apps` 直下の 1 階層だけ。`*` は `/` を跨ぎません。 |
-| `apps/**` | `apps` のすべての子孫（`apps` 自身は含まない）。 |
-| `**/generated` | 任意の深さの `generated`。 |
-| `a/**/b` | `a/b`、`a/x/b`、`a/x/y/b` など。 |
-| `/apps` | 設定ディレクトリ直下に固定。`vendor/apps` には一致しません。 |
-| `apps/` | ディレクトリ限定。gitignore 互換のために受け付けます（ガードはディレクトリしか見ません）。 |
-| `!apps/api/` | 以前のルールで拒否されたパスを再許可。 |
+| パターン       | 意味                                                                                       |
+| -------------- | ------------------------------------------------------------------------------------------ |
+| `apps`         | 任意の深さにある `apps` という名前のディレクトリ。                                         |
+| `apps/api`     | 設定ディレクトリ直下の `apps/api` に固定。                                                 |
+| `apps/*`       | `apps` 直下の 1 階層だけ。`*` は `/` を跨ぎません。                                        |
+| `apps/**`      | `apps` のすべての子孫（`apps` 自身は含まない）。                                           |
+| `**/generated` | 任意の深さの `generated`。                                                                 |
+| `a/**/b`       | `a/b`、`a/x/b`、`a/x/y/b` など。                                                           |
+| `/apps`        | 設定ディレクトリ直下に固定。`vendor/apps` には一致しません。                               |
+| `apps/`        | ディレクトリ限定。gitignore 互換のために受け付けます（ガードはディレクトリしか見ません）。 |
+| `!apps/api/`   | 以前のルールで拒否されたパスを再許可。                                                     |
 
 使えるワイルドカードは `*` と `**` だけです。それ以外の glob 構文（`?`、`[...]`、`{...}`）はリテラル扱いせず、`CONFIG_UNSUPPORTED_PATTERN` で拒否します。
 
@@ -135,8 +135,8 @@ rules:
 
 ```yaml
 rules:
-  - "apps/**"       # サブツリー全体を拒否
-  - "!apps/api/"    # このディレクトリだけ再許可
+  - 'apps/**' # サブツリー全体を拒否
+  - '!apps/api/' # このディレクトリだけ再許可
 ```
 
 `apps/api` には 2 番目のルールが最後に一致するので許可されます。`apps/api/src` には `apps/**` だけが一致するので拒否されたままです。ディレクトリを拒否するとその子孫も拒否されます。拒否されたディレクトリの中にある設定ファイルは、親がすでに除外されているため、自分自身を再許可できません。
@@ -172,11 +172,7 @@ apps/api/.structure-lint.yaml rules: ["!src/"]
 ```jsonc
 // .structure-lint.jsonc
 {
-  "rules": [
-    "*",
-    "!apps/",
-    "!apps/**",
-  ],
+  "rules": ["*", "!apps/", "!apps/**"],
 }
 ```
 
@@ -301,12 +297,12 @@ if (!result.ok) {
 
 ```yaml
 rules:
-  - "*"
-  - "!apps/"
-  - "!apps/api/"
-  - "!apps/api/src/"
-  - "!packages/"
-  - "!scripts/"
+  - '*'
+  - '!apps/'
+  - '!apps/api/'
+  - '!apps/api/src/'
+  - '!packages/'
+  - '!scripts/'
 ```
 
 許可するディレクトリごとに `!` ルールが必要です。新しいディレクトリは拒否されます。旧 allowlist スキーマに最も近い書き方です。
@@ -315,9 +311,9 @@ rules:
 
 ```yaml
 rules:
-  - "**/generated/"
-  - "**/dist/"
-  - "**/coverage/"
+  - '**/generated/'
+  - '**/dist/'
+  - '**/coverage/'
 ```
 
 `dist` と `coverage` はスキャナも任意の深さでスキップするため、これらのルールは主にドキュメント用です。`generated` はスキップされません。
@@ -326,10 +322,10 @@ rules:
 
 ```yaml
 rules:
-  - "*"
-  - "!apps/"
-  - "!apps/api/"
-  - "!apps/api/**"
+  - '*'
+  - '!apps/'
+  - '!apps/api/'
+  - '!apps/api/**'
 ```
 
 `apps/api/**` は `apps/api` のすべての子孫を許可します。将来追加されるディレクトリも含みます。その配下を厳密に管理したい場合は「新しいトップレベルディレクトリを止める」レシピと併用しないでください。
@@ -340,18 +336,18 @@ rules:
 
 ```yaml
 rules:
-  - "*"
-  - "!apps/"
+  - '*'
+  - '!apps/'
 ```
 
 `apps/api/.structure-lint.yaml`:
 
 ```yaml
 rules:
-  - "!src/"
-  - "src/domain/security/"
-  - "!src/domain/entities/"
-  - "!src/domain/entities/**"
+  - '!src/'
+  - 'src/domain/security/'
+  - '!src/domain/entities/'
+  - '!src/domain/entities/**'
 ```
 
 子の設定は `src` を再許可し、security スライスを拒否し、entities サブツリーを開放します。パターンは `apps/api` からの相対パスです。
@@ -360,15 +356,15 @@ rules:
 
 以前の allow/deny スキーマ（`allowDirectories`、`denyDirectories`、`allowRootFiles`、`allowRecursive`、`skip`、および古い別名 `directories`、`rootFiles`、`deny`、`openSubtrees`、`exclude`、`allowedFiles`）は `CONFIG_LEGACY_KEY` で拒否されます。互換モードはありません。設定を書き換えてください。
 
-| 旧 | 新 |
-| --- | --- |
-| `directories` / `allowDirectories` | `rules: ["*", "!dir/", ...]`（許可するディレクトリごとに `!`） |
-| `deny` / `denyDirectories` | `rules: ["path/"]`（パターンが拒否） |
-| `openSubtrees` / `allowRecursive` | `rules: ["!path/", "!path/**"]` |
-| `exclude` / `skip` | 直接の相当物なし。既定が許可なので削除します。親ルールが拒否している場合は `!path/**` を追加。 |
-| `rootFiles` / `allowRootFiles` / `allowedFiles` | ファイルはチェック対象外になりました。削除します。 |
-| `--manifest configs/directories.json` | `--manifest .structure-lint.yaml`（パターンはファイル相対） |
-| `--base <ref>` | 削除。ルールはパターンなので allowlist の差分はありません。 |
+| 旧                                              | 新                                                                                             |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `directories` / `allowDirectories`              | `rules: ["*", "!dir/", ...]`（許可するディレクトリごとに `!`）                                 |
+| `deny` / `denyDirectories`                      | `rules: ["path/"]`（パターンが拒否）                                                           |
+| `openSubtrees` / `allowRecursive`               | `rules: ["!path/", "!path/**"]`                                                                |
+| `exclude` / `skip`                              | 直接の相当物なし。既定が許可なので削除します。親ルールが拒否している場合は `!path/**` を追加。 |
+| `rootFiles` / `allowRootFiles` / `allowedFiles` | ファイルはチェック対象外になりました。削除します。                                             |
+| `--manifest configs/directories.json`           | `--manifest .structure-lint.yaml`（パターンはファイル相対）                                    |
+| `--base <ref>`                                  | 削除。ルールはパターンなので allowlist の差分はありません。                                    |
 
 注意すべき挙動の変更:
 
@@ -384,12 +380,12 @@ rules:
 # 旧: allowlist マニフェスト
 # 新: すべて拒否してから、旧エントリを再許可
 rules:
-  - "*"
-  - "!apps/"
-  - "!apps/api/"
-  - "!apps/web/"
-  - "!src/"
-  - "!test/"
+  - '*'
+  - '!apps/'
+  - '!apps/api/'
+  - '!apps/web/'
+  - '!src/'
+  - '!test/'
 ```
 
 ## CI

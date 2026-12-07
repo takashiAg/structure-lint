@@ -49,6 +49,7 @@ function fail(message) {
   process.exit(2);
 }
 
+// eslint-disable-next-line complexity -- legacy function; split in a follow-up.
 function parseArguments(argv) {
   const options = {
     manifest: undefined,
@@ -137,6 +138,7 @@ function printResult(result, { quiet }) {
   }
 }
 
+// eslint-disable-next-line complexity -- legacy function; split in a follow-up.
 function main() {
   const argv = process.argv.slice(2);
 

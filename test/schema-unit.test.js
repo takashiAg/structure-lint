@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ConfigError } from '../src/errors.js';
 import { CONFIG_KEYS, LEGACY_KEYS, parseConfig } from '../src/schema.js';
+
 import { captureError } from './helpers.js';
 
 describe('schema (unit)', () => {

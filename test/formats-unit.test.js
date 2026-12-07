@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ConfigError } from '../src/errors.js';
 import { CONFIG_FILENAMES, formatForFile, parseConfigText } from '../src/formats.js';
+
 import { captureError } from './helpers.js';
 
 describe('formats (unit)', () => {
@@ -56,7 +57,9 @@ describe('formats (unit)', () => {
 
   describe('parseConfigText', () => {
     it('parses YAML into an unvalidated value', () => {
-      expect(parseConfigText('rules:\n  - "apps/"\n', { source: 'config.yaml', format: 'yaml' })).toEqual({
+      expect(
+        parseConfigText('rules:\n  - "apps/"\n', { source: 'config.yaml', format: 'yaml' }),
+      ).toEqual({
         rules: ['apps/'],
       });
     });

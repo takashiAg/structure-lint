@@ -93,6 +93,7 @@ export function compilePattern(rule) {
  *   regex: RegExp
  * }}
  */
+// eslint-disable-next-line complexity -- parser keeps validation cases together
 export function parseRule(value, where) {
   const invalid = (message, code = 'CONFIG_INVALID_PATTERN') => {
     throw new ConfigError(`${where}: ${message}`, { code });

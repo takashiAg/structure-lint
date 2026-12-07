@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ConfigError } from '../src/errors.js';
 import { compilePattern, evaluateRules, matchesRule, parseRule } from '../src/rules.js';
+
 import { captureError } from './helpers.js';
 
 /** @param {string} value */

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ConfigError } from '../src/errors.js';
 import { checkLayout } from '../src/index.js';
+
 import { captureError, createFixture } from './helpers.js';
 
 describe('config formats', () => {

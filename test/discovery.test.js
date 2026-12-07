@@ -1,8 +1,10 @@
-import { describe, expect, it } from 'vitest';
 import path from 'node:path';
+
+import { describe, expect, it } from 'vitest';
 
 import { ConfigError } from '../src/errors.js';
 import { checkLayout } from '../src/index.js';
+
 import { captureError, createFixture, rulesYaml } from './helpers.js';
 
 describe('config discovery', () => {
@@ -250,7 +252,11 @@ describe('config discovery', () => {
     const result = checkLayout({ root });
 
     expect(result.errors.map((error) => error.path)).toEqual(['apps/api/lib']);
-    expect(result.configs.map((entry) => entry.name)).toEqual([ '.structure-lint.yaml', 'apps/.structure-lint.yaml', 'apps/api/.structure-lint.yaml', ]);
+    expect(result.configs.map((entry) => entry.name)).toEqual([
+      '.structure-lint.yaml',
+      'apps/.structure-lint.yaml',
+      'apps/api/.structure-lint.yaml',
+    ]);
   });
 
   it('a nested config pattern is relative to the config directory', (t) => {

@@ -1,3 +1,4 @@
+// eslint-disable-next-line import/no-unresolved -- vitest provides this export
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({

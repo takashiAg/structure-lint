@@ -12,6 +12,7 @@ import {
   runGit,
   samePath,
 } from '../src/scan.js';
+
 import { captureError, commitAll, createFixture, writeFixtureFile } from './helpers.js';
 
 describe('scan (unit)', () => {
