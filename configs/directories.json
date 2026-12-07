@@ -5,6 +5,8 @@
     "bin",
     "configs",
     "scripts",
+    "skills",
+    "skills/setup-structure-lint",
     "src",
     "test",
     "types"
