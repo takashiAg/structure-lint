@@ -103,6 +103,7 @@ function directoryExistsOnDisk(root, relativePath) {
  * @param {string | undefined | null} explicitBase
  * @returns {{ ref: string, sha: string } | null}
  */
+// eslint-disable-next-line complexity -- legacy function; split in a follow-up.
 function resolveBase(root, explicitBase) {
   const toplevel = gitToplevel(root);
   const isRepositoryRoot = toplevel !== null && samePath(toplevel, root);
@@ -118,7 +119,11 @@ function resolveBase(root, explicitBase) {
 
   const candidates = [];
   const push = (candidate) => {
-    if (typeof candidate === 'string' && candidate.trim() !== '' && !candidates.includes(candidate)) {
+    if (
+      typeof candidate === 'string' &&
+      candidate.trim() !== '' &&
+      !candidates.includes(candidate)
+    ) {
       candidates.push(candidate);
     }
   };
@@ -217,6 +222,7 @@ function diffLayouts(current, base) {
  *   warnings: Array<{ severity: 'warning', code: string, path: string, message: string, since?: string }>
  * }}
  */
+// eslint-disable-next-line complexity -- legacy function; split in a follow-up.
 export function checkLayout(options = {}) {
   const settings = options ?? {};
   const root = resolveRoot(settings.root);

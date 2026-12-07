@@ -1,6 +1,6 @@
 ---
 name: setup-structure-lint
-description: "Use when setting up structure-lint in a repository."
+description: 'Use when setting up structure-lint in a repository.'
 version: 1.0.0
 author: Hermes Agent
 license: MIT
@@ -53,16 +53,16 @@ npm install --save-dev "github:takashiAg/structure-lint#v0.1.0"
 ```yaml
 # .structure-lint.yaml
 rules:
-  - "*" # すべて拒否
-  - "!apps/"
-  - "!apps/api/"
-  - "!apps/api/src/"
-  - "!apps/api/src/domain/**"
-  - "!README.md"
-  - "!package.json"
+  - '*' # すべて拒否
+  - '!apps/'
+  - '!apps/api/'
+  - '!apps/api/src/'
+  - '!apps/api/src/domain/**'
+  - '!README.md'
+  - '!package.json'
 
   # 最後に置くと domain/** より優先される
-  - "apps/api/src/domain/security/"
+  - 'apps/api/src/domain/security/'
 ```
 
 パターン:
@@ -77,8 +77,8 @@ rules:
 ```yaml
 # apps/api/.structure-lint.yaml
 rules:
-  - "!src/"
-  - "!src/new-feature/"
+  - '!src/'
+  - '!src/new-feature/'
 ```
 
 子のルールは親の後に評価される。親の拒否を許可に戻すときは `!` を使う。

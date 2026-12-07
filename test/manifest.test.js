@@ -5,6 +5,7 @@ import test from 'node:test';
 
 import { ManifestError } from '../src/errors.js';
 import { loadManifest, parseManifest } from '../src/manifest.js';
+
 import { createFixture } from './helpers.js';
 
 test('parseManifest normalizes paths and keeps directory metadata', () => {

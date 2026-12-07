@@ -4,7 +4,6 @@
     ".github/workflows",
     "bin",
     "configs",
-    "scripts",
     "skills",
     "skills/setup-structure-lint",
     "src",
@@ -13,8 +12,11 @@
   ],
   "rootFiles": [
     ".gitignore",
+    ".prettierignore",
+    ".prettierrc.json",
     "LICENSE",
     "README.md",
+    "eslint.config.js",
     "package-lock.json",
     "package.json"
   ],
