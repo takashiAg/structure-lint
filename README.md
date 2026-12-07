@@ -127,6 +127,14 @@ npx structure-lint check --root .
 
 Every directory in the scan root is checked. New paths are reported at their highest denied ancestor, so one new subtree produces one error. Add the matching `!` rule to allow it.
 
+## Examples
+
+- [`examples/basic`](examples/basic) — one package, one config.
+- [`examples/monorepo`](examples/monorepo) — root config plus a nested API config.
+- [`examples/ci`](examples/ci) — a pull request workflow that runs the guard.
+
+Each example has its own README and can be checked with `npx structure-lint check --root .`.
+
 ## Config schema
 
 The schema has exactly one key:
@@ -460,33 +468,37 @@ Ignored at any depth: `node_modules`, `dist`, `coverage`, `.git`, and `.worktree
 
 ## Development
 
-Requires Node.js 20 or newer.
+Requires Node.js 20 or newer. `.nvmrc` pins the current development version (26.14.0); CI still tests 20, 22, 24, and 26.
 
 ```sh
 npm ci
 npm test           # run the Vitest suite once
 npm run test:watch # re-run tests on change
 npm run coverage   # Vitest with v8 coverage (80% thresholds)
-npm run lint       # syntax and package metadata checks
+npm run lint       # ESLint
+npm run format:check
 npm run check      # check this repository's own layout
+npm run changeset  # describe a user-facing change
 npm pack --dry-run
 ```
 
 ## Release
 
-Releases are published to GitHub Packages from GitHub Actions:
+Releases use [Changesets](https://github.com/changesets/changesets):
 
-- Push a tag matching `v*` to run `.github/workflows/publish.yml`.
-- The workflow runs the tests, creates a GitHub Release, packs the tarball, and publishes to `https://npm.pkg.github.com`.
-- `workflow_dispatch` runs the same checks and publishes the current version without creating a release.
+- Add a changeset to a pull request with `npm run changeset`.
+- The release workflow opens a "Version Packages" pull request on `main`.
+- Merging that pull request bumps the version, updates `CHANGELOG.md`, creates the tag, publishes to GitHub Packages, and creates a GitHub Release.
 - Authentication uses `secrets.PACKAGES_TOKEN` when set, otherwise `secrets.GITHUB_TOKEN`.
-- Publishing to public npm is intentionally not enabled yet. A commented future workflow shows where an npmjs job would go.
+- Publishing to public npm is intentionally not enabled yet.
 
 ## Contributing
 
 Contributions are welcome, including AI-assisted contributions. You do not need permission to open an issue or a pull request.
 
 - Read [CONTRIBUTING.md](CONTRIBUTING.md) for the development commands and review expectations.
+- Report security issues through [SECURITY.md](SECURITY.md), not a public issue.
+- Community expectations are in [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 - Use the bug or feature issue template when you open an issue.
 - Keep the scope small: one behavior change per pull request, with tests and a short explanation.
 - Run `npm test`, `npm run lint`, `npm run format:check`, and `npm run check` before opening a pull request.

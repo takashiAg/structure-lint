@@ -127,6 +127,14 @@ npx structure-lint check --root .
 
 スキャンルート配下のすべてのディレクトリが対象です。新しいパスは、拒否された最も上位のディレクトリで 1 件だけ報告されます。許可するには対応する `!` ルールを追加します。
 
+## 例
+
+- [`examples/basic`](examples/basic) — 1 パッケージ、1 設定。
+- [`examples/monorepo`](examples/monorepo) — ルート設定 + API のネスト設定。
+- [`examples/ci`](examples/ci) — Pull Request でガードを実行する workflow。
+
+各例は README を持ち、`npx structure-lint check --root .` で確認できます。
+
 ## 設定スキーマ
 
 キーは 1 つだけです。
@@ -460,33 +468,37 @@ git 依存でインストールする場合は `registry-url`/`scope` とトー�
 
 ## 開発
 
-Node.js 20 以上が必要です。
+Node.js 20 以上が必要です。`.nvmrc` は開発用の現行バージョン（26.14.0）を固定し、CI は 20 / 22 / 24 / 26 をテストします。
 
 ```sh
 npm ci
 npm test           # Vitest を 1 回実行
 npm run test:watch # 変更を監視して再実行
 npm run coverage   # v8 カバレッジ付きで実行（80% しきい値）
-npm run lint       # 構文とパッケージメタデータの検査
+npm run lint       # ESLint
+npm run format:check
 npm run check      # このリポジトリ自身のレイアウト検査
+npm run changeset  # ユーザー向け変更を記録
 npm pack --dry-run
 ```
 
 ## リリース
 
-GitHub Actions から GitHub Packages へ公開します。
+リリースは [Changesets](https://github.com/changesets/changesets) で行います。
 
-- `v*` に一致するタグを push すると `.github/workflows/publish.yml` が動きます。
-- テスト、GitHub Release の作成、tarball の作成、`https://npm.pkg.github.com` への publish を行います。
-- `workflow_dispatch` は同じチェックと、リリースを作らない現行バージョンの publish を行います。
+- Pull Request に `npm run changeset` で変更を追加します。
+- リリース workflow が `main` に「Version Packages」Pull Request を作ります。
+- それをマージすると、バージョン更新、`CHANGELOG.md` 更新、タグ作成、GitHub Packages への publish、GitHub Release 作成が行われます。
 - 認証は `secrets.PACKAGES_TOKEN` があればそれを使い、なければ `secrets.GITHUB_TOKEN` を使います。
-- 公開 npm への publish は意図的にまだ有効化していません。将来の npmjs ジョブの位置はワークフローのコメントで示しています。
+- 公開 npm への publish は意図的にまだ有効化していません。
 
 ## コントリビュート
 
 AI 支援を含めて歓迎します。Issue や Pull Request を開くのに許可は要りません。
 
 - 開発コマンドとレビューの期待値は [CONTRIBUTING.md](CONTRIBUTING.md) を読んでください。
+- セキュリティ問題は公開 Issue ではなく [SECURITY.md](SECURITY.md) から報告してください。
+- コミュニティの期待値は [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) にあります。
 - Issue は bug / feature のテンプレートを使ってください。
 - 変更は小さく。1 つの Pull Request に 1 つの振る舞い変更、テストと短い説明を付けてください。
 - Pull Request の前に `npm test`、`npm run lint`、`npm run format:check`、`npm run check` を実行してください。
