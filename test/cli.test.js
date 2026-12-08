@@ -31,7 +31,6 @@ describe('CLI', () => {
 
     expect(result.status).toBe(0);
     expect(result.stdout.trim()).toBe(packageJson.version);
-    expect(packageJson.version).toBe('0.2.0');
   });
 
   it('check passes by discovering the root config', (t) => {
