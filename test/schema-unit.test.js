@@ -7,8 +7,8 @@ import { captureError } from './helpers.js';
 
 describe('schema (unit)', () => {
   describe('exported key lists', () => {
-    it('supports exactly the rules key', () => {
-      expect(CONFIG_KEYS).toEqual(['rules']);
+    it('supports the rules and metadata keys', () => {
+      expect(CONFIG_KEYS).toEqual(['rules', 'metadata']);
     });
 
     it('rejects every key from the old allow/deny schema by name', () => {
@@ -29,13 +29,13 @@ describe('schema (unit)', () => {
   });
 
   describe('parseConfig', () => {
-    it('defaults to an empty rules list', () => {
-      expect(parseConfig({})).toEqual({ rules: [] });
+    it('defaults to an empty rules list and metadata map', () => {
+      expect(parseConfig({})).toEqual({ rules: [], metadata: {} });
     });
 
     it('treats undefined or null rules as an empty list', () => {
-      expect(parseConfig({ rules: undefined })).toEqual({ rules: [] });
-      expect(parseConfig({ rules: null })).toEqual({ rules: [] });
+      expect(parseConfig({ rules: undefined })).toEqual({ rules: [], metadata: {} });
+      expect(parseConfig({ rules: null })).toEqual({ rules: [], metadata: {} });
     });
 
     it('compiles rules in order and preserves their flags', () => {
@@ -78,13 +78,13 @@ describe('schema (unit)', () => {
       }
     });
 
-    it('rejects unknown keys and names the only supported key', () => {
+    it('rejects unknown keys and names the supported keys', () => {
       const error = captureError(() => parseConfig({ rules: [], allow: [] }));
 
       expect(error).toBeInstanceOf(ConfigError);
       expect(error.code).toBe('CONFIG_UNKNOWN_KEY');
       expect(error.message).toContain('unknown key "allow"');
-      expect(error.message).toContain('The only supported key is "rules".');
+      expect(error.message).toContain('"rules" and "metadata"');
     });
 
     it('reports the source name and rule index for an invalid rule', () => {

@@ -137,15 +137,21 @@ Each example has its own README and can be checked with `npx structure-lint chec
 
 ## Config schema
 
-The schema has exactly one key:
+The schema has two keys: `rules` and optional `metadata`.
 
 ```yaml
 rules:
   - 'pattern'
   - '!pattern'
+
+metadata:
+  apps:
+    summary: 'Applications'
+    dependsOn:
+      - packages/contracts
 ```
 
-`rules` must be an array of strings. `{}` and `rules: []` are valid and allow everything. Any other key is rejected with `CONFIG_UNKNOWN_KEY`.
+`rules` must be an array of strings. `{}` and `rules: []` are valid and allow everything. `metadata` is optional; it is documentation only and the guard ignores it. Any other key is rejected with `CONFIG_UNKNOWN_KEY`.
 
 A rule denies a matching directory. A leading `!` re-allows it. Rules are evaluated in order and the **last matching rule wins**.
 
@@ -178,6 +184,22 @@ rules:
 ```
 
 For `apps/api`, the second rule matches last and allows it. For `apps/api/src`, only `apps/**` matches, so it stays denied. Denying a directory also denies its descendants; a config inside a denied directory cannot re-include itself, because the parent is already excluded.
+
+### Documentation metadata
+
+`metadata` maps a config-relative directory to an optional `summary` and `dependsOn` list. It is documentation only; no rule is derived from it.
+
+```yaml
+metadata:
+  apps:
+    summary: 'Applications'
+  apps/api:
+    summary: 'tRPC API'
+    dependsOn:
+      - packages/contracts
+```
+
+Paths are relative to the config file. Nested metadata is prefixed by the config's directory when `loadConfig()` or `checkLayout()` returns it. Metadata paths must not use `./`, a trailing slash, backslashes, or `..`.
 
 ## Nested configs
 
@@ -283,7 +305,9 @@ Layout check failed with 1 error(s).
 ## Library API
 
 ```js
-import { checkLayout } from '@takashiag/structure-lint';
+import { checkLayout, loadConfig } from '@takashiag/structure-lint';
+
+const { metadata } = loadConfig({ root: process.cwd() });
 
 const result = checkLayout({ root: process.cwd() });
 
@@ -295,7 +319,7 @@ if (!result.ok) {
 }
 ```
 
-`checkLayout` accepts:
+`loadConfig` reads config without scanning the tree and returns repository-relative `metadata` entries. `checkLayout` accepts:
 
 - `root` (optional): scan root.
 - `manifest` (optional): a path relative to `root`, or an inline `{ rules: [...] }` object. Omit it to enable discovery.

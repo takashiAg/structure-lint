@@ -4,7 +4,7 @@ import process from 'node:process';
 
 import { configsForDirectory, loadConfigs, relativeToConfig } from './config.js';
 import { RootError } from './errors.js';
-import { directoryDepth } from './paths.js';
+import { directoryDepth, resolveConfigPath } from './paths.js';
 import { matchesRule } from './rules.js';
 import { gitToplevel, listFiles } from './scan.js';
 
@@ -81,6 +81,58 @@ function hasDeniedAncestor(directory, denied) {
   }
 
   return false;
+}
+
+/**
+ * Flatten metadata from every config into repository-relative entries.
+ *
+ * @param {Array<{ dir: string, file: string, config: { metadata: Record<string, { summary?: string, dependsOn?: string[] }> } }>} configs
+ * @returns {Array<{ path: string, summary?: string, dependsOn: string[], config: string }>}
+ */
+function collectMetadata(configs) {
+  const entries = [];
+
+  for (const source of configs) {
+    for (const [relative, metadata] of Object.entries(source.config.metadata)) {
+      entries.push({
+        path: resolveConfigPath(source.dir, relative),
+        ...(metadata.summary === undefined ? {} : { summary: metadata.summary }),
+        dependsOn: (metadata.dependsOn ?? []).map((dependency) =>
+          resolveConfigPath(source.dir, dependency),
+        ),
+        config: source.file,
+      });
+    }
+  }
+
+  return entries.sort((left, right) => left.path.localeCompare(right.path));
+}
+
+/**
+ * Load config and metadata without scanning the repository.
+ *
+ * @param {{ root?: string, manifest?: string | object | null }} [options]
+ * @returns {{
+ *   root: string,
+ *   configs: Array<{ name: string, dir: string, format: string, rules: number }>,
+ *   metadata: Array<{ path: string, summary?: string, dependsOn: string[], config: string }>
+ * }}
+ */
+export function loadConfig(options = {}) {
+  const settings = options ?? {};
+  const root = resolveRoot(settings.root);
+  const loaded = loadConfigs(root, { manifest: settings.manifest });
+
+  return {
+    root,
+    configs: loaded.configs.map((entry) => ({
+      name: entry.file,
+      dir: entry.dir,
+      format: entry.format,
+      rules: entry.config.rules.length,
+    })),
+    metadata: collectMetadata(loaded.configs),
+  };
 }
 
 /**
@@ -189,6 +241,7 @@ export function checkLayout(options = {}) {
       format: entry.format,
       rules: entry.config.rules.length,
     })),
+    metadata: collectMetadata(loaded.configs),
     scan: {
       source: scan.source,
       files: scan.files.length,

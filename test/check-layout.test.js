@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { ConfigError, RootError } from '../src/errors.js';
-import { checkLayout } from '../src/index.js';
+import { checkLayout, loadConfig } from '../src/index.js';
 
 import { captureError, createFixture } from './helpers.js';
 
@@ -22,6 +22,30 @@ describe('checkLayout (integration)', () => {
 
     expect(result.ok).toBe(true);
     expect(result.errors).toEqual([]);
+  });
+
+  it('returns documentation metadata from loadConfig and checkLayout', (t) => {
+    const root = createFixture(t, {
+      files: { 'apps/api/src/index.js': '' },
+      config: {
+        rules: ['*', '!apps/', '!apps/api/', '!apps/api/src/'],
+        metadata: {
+          apps: { summary: 'Applications' },
+          'apps/api': { summary: 'API', dependsOn: ['packages/contracts'] },
+        },
+      },
+    });
+
+    expect(loadConfig({ root }).metadata).toEqual([
+      { path: 'apps', summary: 'Applications', dependsOn: [], config: '.structure-lint.yaml' },
+      {
+        path: 'apps/api',
+        summary: 'API',
+        dependsOn: ['packages/contracts'],
+        config: '.structure-lint.yaml',
+      },
+    ]);
+    expect(checkLayout({ root }).metadata).toHaveLength(2);
   });
 
   it('a deny rule reports the offending directory once', (t) => {
