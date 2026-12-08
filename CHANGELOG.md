@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Changesets](https://github.com/changesets/changesets) to prepare releases.
 
+## 0.3.0
+
+### Minor Changes
+
+- f49cb1c: Add project governance files, runnable examples, Dependabot, and Changesets-based releases.
+- 4b72468: Add optional documentation metadata (`summary`, `dependsOn`) to configs, expose it through `loadConfig()` and `checkLayout()`, and fix the Changesets release workflow inputs.
+
 ## 0.2.0
 
 ### Added

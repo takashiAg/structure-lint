@@ -1,6 +1,6 @@
 {
   "name": "@takashiag/structure-lint",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Gitignore-style repository directory layout guard for CI",
   "keywords": [
     "directory-structure",
