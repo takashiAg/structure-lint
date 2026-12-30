@@ -151,7 +151,7 @@ metadata:
       - packages/contracts
 ```
 
-`rules` は文字列の配列です。`{}` と `rules: []` は有効で、すべてを許可します。`metadata` は任意で、docs 生成専用です。guard は読みません。それ以外のキーは `CONFIG_UNKNOWN_KEY` で拒否されます。
+`rules` には文字列の配列を指定します。省略または `null` の場合は `rules: []` と同じ扱いで、TypeScript のインライン設定でも同様です。`metadata` は任意で、docs 生成専用です。guard は読みません。それ以外のキーは `CONFIG_UNKNOWN_KEY` で拒否されます。
 
 ルールは一致したディレクトリを拒否します。先頭の `!` は再許可です。ルールは順番に評価され、**最後に一致したルールが勝ちます**。
 

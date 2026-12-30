@@ -15,7 +15,7 @@ export interface LayoutConfig {
    * A pattern denies a matching directory; `!pattern` re-allows it. The default
    * is allow and the last matching rule wins.
    */
-  rules: string[];
+  rules?: string[] | null | undefined;
   /**
    * Documentation-only metadata keyed by a config-relative directory path.
    * The guard ignores it; loadConfig() exposes it to docs generators.

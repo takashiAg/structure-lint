@@ -151,7 +151,7 @@ metadata:
       - packages/contracts
 ```
 
-`rules` must be an array of strings. `{}` and `rules: []` are valid and allow everything. `metadata` is optional; it is documentation only and the guard ignores it. Any other key is rejected with `CONFIG_UNKNOWN_KEY`.
+Supply `rules` as an array of strings, or omit it. An omitted or null `rules` list is treated like `rules: []`, including in an inline TypeScript manifest. `metadata` is optional; it is documentation only and the guard ignores it. Any other key is rejected with `CONFIG_UNKNOWN_KEY`.
 
 A rule denies a matching directory. A leading `!` re-allows it. Rules are evaluated in order and the **last matching rule wins**.
 
